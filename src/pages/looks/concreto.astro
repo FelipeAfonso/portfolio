@@ -1,0 +1,771 @@
+---
+import "@fontsource-variable/league-spartan";
+import LookLayout from "../../layouts/LookLayout.astro";
+import Poster from "../../components/looks/Poster.astro";
+import { look_person, look_projects } from "../../../content/looks";
+
+/* Three pavers make the whole pavement: one black, one white, one cut corner to
+   corner. Letters name the black corner of a cut paver. */
+const repeat = [
+  ["black", "nw", "white", "se"],
+  ["nw", "white", "se", "black"],
+  ["sw", "white", "ne", "black"],
+  ["black", "sw", "white", "ne"],
+];
+const turn_of: Record<string, number> = { nw: 0, ne: 1, se: 2, sw: 3 };
+const columns = 16;
+const rows = 6;
+const pavers = Array.from({ length: columns * rows }, (_, i) => {
+  const row = Math.floor(i / columns);
+  const column = i % columns;
+  const kind = repeat[row % 4]?.[column % 4] ?? "white";
+  /* A fixed shuffle, so the mess is the same mess on every visit. */
+  const chance = Math.abs(Math.sin((i + 1) * 78.233) * 43758.5453) % 1;
+  return {
+    cut: kind in turn_of,
+    black: kind === "black",
+    turn: turn_of[kind] ?? 0,
+    lost: 1 + Math.floor(chance * 3),
+    when: (column / columns) * 0.6 + chance * 0.4,
+  };
+});
+
+const signal = ["signal", "signa", "sign", "sig", "si", "s"];
+const legs = [-62, -28, 28, 62];
+const digits = [5, 3, 4, 6, 7, 2, 1, 9, 8];
+---
+
+<LookLayout
+  title="Felipe Afonso — Concreto"
+  description={look_person.intro}
+  themeColor="#e5231b"
+  slug="concreto"
+>
+  <main>
+    <header class="hero">
+      <h1 aria-label={look_person.headline.join(" ")}>
+        <span class="hand" aria-hidden="true">hand me a</span>
+        <span class="pro" aria-hidden="true">pro</span>
+        <span class="ends" aria-hidden="true">
+          <span class="blem">blem</span>
+          <span class="back">i’ll hand back a working</span>
+          <span class="duct">duct</span>
+        </span>
+      </h1>
+      <div class="hero-foot">
+        <p class="name">{look_person.name}</p>
+        <p>{look_person.intro}</p>
+        <p>
+          {look_person.place}. {look_person.years}.{" "}
+          <a href="#contact">Write to me</a>
+        </p>
+      </div>
+    </header>
+
+    <div class="pavement" id="pavement" aria-hidden="true">
+      {
+        pavers.map((paver) => (
+          <span
+            class:list={["paver", { cut: paver.cut, black: paver.black }]}
+            data-turn={paver.turn}
+            data-lost={paver.lost}
+            data-when={paver.when.toFixed(3)}
+            style={`--turn: ${paver.turn * 90}deg`}
+          />
+        ))
+      }
+    </div>
+
+    <Poster project={look_projects.niterra}>
+      <div class="hours">
+        <div class="many">
+          {Array.from({ length: 120 }, () => <i />)}
+        </div>
+        <div class="one"></div>
+        <p>120 hours</p>
+        <p>1 day</p>
+      </div>
+    </Poster>
+
+    <Poster project={look_projects.crisalida} flip>
+      <div class="drafts">
+        <span>draft</span>
+        <span>draft</span>
+        <span>draft</span>
+        <span>draft</span>
+        <b>signed</b>
+      </div>
+    </Poster>
+
+    <Poster project={look_projects.writequit}>
+      <div class="it">
+        <span>wr</span><b>it</b><span>e</span>
+        <span>qu</span><b>it</b><span></span>
+      </div>
+    </Poster>
+
+    <Poster project={look_projects.pondera} flip>
+      <svg class="houses" viewBox="0 0 60 60">
+        {
+          Array.from({ length: 30 }, (_, i) => {
+            const x = (i % 6) * 10;
+            const y = Math.floor(i / 6) * 12;
+            return (
+              <path
+                class:list={{ found: i === 15 }}
+                d={`M${x} ${y + 12}V${y + 5}L${x + 5} ${y}L${x + 10} ${y + 5}V${y + 12}Z`}
+              />
+            );
+          })
+        }
+      </svg>
+    </Poster>
+
+    <Poster project={look_projects.flora}>
+      <div class="signal">
+        {signal.map((word) => <span>{word}</span>)}
+        <b>map</b>
+      </div>
+    </Poster>
+
+    <Poster project={look_projects.homeoptions} flip>
+      <svg class="dial" viewBox="-50 -50 100 100">
+        <g class="plate">
+          <circle r="46"></circle>
+          {
+            Array.from({ length: 10 }, (_, i) => {
+              const angle = ((-62 - i * 29) * Math.PI) / 180;
+              return (
+                <circle
+                  class="hole"
+                  cx={(Math.cos(angle) * 34).toFixed(2)}
+                  cy={(Math.sin(angle) * 34).toFixed(2)}
+                  r="6.6"
+                />
+              );
+            })
+          }
+        </g>
+        <circle class="hub" r="19"></circle>
+        <text y="4.2" text-anchor="middle">50k+</text>
+      </svg>
+    </Poster>
+
+    <Poster project={look_projects.liftup}>
+      <div class="lift"><span>lift</span><b>up</b></div>
+    </Poster>
+
+    <Poster project={look_projects.games} flip>
+      <div class="play">
+        <svg viewBox="0 0 100 100">
+          <path class="thread" d="M50 0V44"></path>
+          {
+            legs.map((angle) => (
+              <path
+                class="leg"
+                d="M50 58h22l12-17M50 58H28L16 41"
+                transform={`rotate(${angle} 50 58) translate(${50 - 50 * (Math.abs(angle) > 50 ? 0.9 : 1)} ${58 - 58 * (Math.abs(angle) > 50 ? 0.9 : 1)}) scale(${Math.abs(angle) > 50 ? 0.9 : 1})`}
+              />
+            ))
+          }
+          <circle cx="50" cy="58" r="17"></circle>
+          <circle class="eye" cx="44" cy="62" r="3.6"></circle>
+          <circle class="eye" cx="56" cy="62" r="3.6"></circle>
+        </svg>
+        <div class="nine">
+          {digits.map((digit) => <span>{digit}</span>)}
+        </div>
+      </div>
+    </Poster>
+
+    <section class="contact" id="contact">
+      <p class="me" aria-hidden="true"><span>w</span>e</p>
+      <div>
+        <h2>{look_person.close}</h2>
+        <p>{look_person.close_note}</p>
+        <a class="write" href={look_person.email}>write to me</a>
+        <p>{look_person.method}</p>
+        <p>{look_person.degree}.</p>
+        <p class="links">
+          {
+            look_person.links.map((link) => (
+              <a href={link.href}>{link.label}</a>
+            ))
+          }
+        </p>
+      </div>
+    </section>
+  </main>
+</LookLayout>
+
+<script>
+  /* The pavement arrives scrambled and is laid properly as you scroll it in. */
+  const pavement = document.querySelector<HTMLElement>("#pavement");
+  const pavers = [
+    ...document.querySelectorAll<HTMLElement>("#pavement .paver"),
+  ];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const turns = new Map(
+    pavers.map((paver) => [paver, Number(paver.dataset["turn"])]),
+  );
+  const lay = () => {
+    if (!pavement) return;
+    const box = pavement.getBoundingClientRect();
+    const seen =
+      (innerHeight - box.top) / (innerHeight * 0.42 + box.height * 0.6);
+    for (const paver of pavers) {
+      const laid = seen > 0.42 + Number(paver.dataset["when"]) * 0.58;
+      const lost = laid ? 0 : Number(paver.dataset["lost"]);
+      const turn = ((turns.get(paver) ?? 0) - lost) * 90;
+      paver.style.setProperty("--turn", `${turn}deg`);
+    }
+  };
+  if (!still) {
+    lay();
+    addEventListener("scroll", lay, { passive: true });
+    addEventListener("resize", lay);
+    pavement?.addEventListener("pointerover", (event) => {
+      const { target } = event;
+      if (event.pointerType !== "mouse" || !(target instanceof HTMLElement))
+        return;
+      const turn = turns.get(target);
+      if (turn === undefined) return;
+      turns.set(target, turn + 4);
+      lay();
+    });
+  }
+
+  const me = document.querySelector<HTMLElement>(".me");
+  if (me)
+    new IntersectionObserver(
+      ([entry]) => me.toggleAttribute("data-one", entry?.isIntersecting),
+      { threshold: 0.75 },
+    ).observe(me);
+</script>
+
+<style>
+  :global(:root) {
+    --red: #e5231b;
+    --yellow: #ffc700;
+    --blue: #0b3fd1;
+    --green: #00954a;
+    --black: #0c0c0d;
+    --white: #eceeef;
+    --edge: 24px;
+    --switch-font: 700 16px/1 "League Spartan Variable", sans-serif;
+    --switch-ink: #0c0c0d;
+    --switch-bg: #eceeef;
+    --switch-border: 0;
+    /* Between a third and two thirds across there is only ever artwork. */
+    --switch-left: calc(50% - 75px);
+    --switch-right: auto;
+    --switch-top: auto;
+    --switch-bottom: 0;
+  }
+  :global(html) {
+    background: var(--red);
+    scroll-behavior: smooth;
+  }
+  :global(body) {
+    font:
+      400 1.1875rem/1.34 "League Spartan Variable",
+      sans-serif;
+    color: var(--black);
+  }
+  :global(::selection) {
+    background: var(--black);
+    color: var(--yellow);
+  }
+  :global(:focus-visible) {
+    outline: 4px solid var(--yellow);
+    outline-offset: 2px;
+  }
+  main {
+    container-type: inline-size;
+  }
+
+  /* --- the poem --- */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    min-height: min(100vh, 60cqw);
+    padding: 0 var(--edge) 28px;
+    background: var(--red);
+    color: var(--white);
+  }
+  h1 {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    font-weight: 700;
+    letter-spacing: -0.07em;
+    padding-top: 28px;
+  }
+  .hand,
+  .back {
+    font-size: 4cqw;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .hand {
+    grid-column: 1 / -1;
+  }
+  .pro {
+    font-size: 40cqw;
+    line-height: 0.74;
+    margin-left: -0.03em;
+  }
+  .ends {
+    display: flex;
+    flex-direction: column;
+    padding-left: 0.6cqw;
+  }
+  .blem,
+  .duct {
+    font-size: 18.9cqw;
+    line-height: 0.74;
+  }
+  .duct {
+    padding-top: 2.6cqw;
+  }
+  .blem {
+    color: var(--black);
+  }
+  .hero-foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px 24px;
+    align-items: end;
+  }
+  .hero-foot p:last-child {
+    grid-column: 3;
+  }
+  .hero-foot p:not(.name) {
+    max-width: 38ch;
+  }
+  .name {
+    grid-column: 1 / -1;
+    font-weight: 700;
+    font-size: 1.625rem;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+  .hero-foot a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+    white-space: nowrap;
+  }
+
+  /* --- the pavement --- */
+  .pavement {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    background: var(--white);
+    overflow: clip;
+  }
+  .paver {
+    aspect-ratio: 1;
+    transform: rotate(var(--turn));
+    transition: transform 0.55s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .paver.black {
+    background: var(--black);
+    outline: 0.5px solid var(--black);
+  }
+  .paver.cut {
+    background: linear-gradient(135deg, var(--black) 49.9%, transparent 50.1%);
+  }
+
+  /* --- colours of each poster --- */
+  main > :global(.poster) {
+    --ground: var(--white);
+    --figure: var(--black);
+    --accent: var(--red);
+  }
+  main > :global(.niterra) {
+    --ground: var(--yellow);
+    --accent: var(--red);
+  }
+  main > :global(.crisalida) {
+    --accent: var(--blue);
+  }
+  main > :global(.writequit) {
+    --ground: var(--black);
+    --figure: var(--white);
+    --accent: var(--yellow);
+  }
+  main > :global(.pondera) {
+    --ground: var(--blue);
+    --figure: var(--white);
+    --accent: var(--yellow);
+  }
+  main > :global(.flora) {
+    --ground: var(--green);
+    --figure: var(--black);
+    --accent: var(--white);
+  }
+  main > :global(.homeoptions) {
+    --accent: var(--red);
+  }
+  main > :global(.liftup) {
+    --ground: var(--yellow);
+    --accent: var(--red);
+  }
+  main > :global(.games) {
+    --ground: var(--black);
+    --figure: var(--white);
+    --accent: var(--red);
+  }
+
+  /* 120 squares become one */
+  .hours {
+    position: absolute;
+    inset: auto 3cqw 3cqw var(--edge);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.4cqw 2.4cqw;
+    font-size: 6.4cqw;
+  }
+  .many {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(12, 1fr);
+    gap: 0.62cqw;
+    aspect-ratio: 5 / 6;
+  }
+  .many i {
+    background: var(--black);
+  }
+  .one {
+    background: var(--red);
+  }
+  .hours p:last-child {
+    color: var(--red);
+  }
+
+  /* drafts, then a signature */
+  .drafts {
+    position: absolute;
+    inset: 0 0 0 1cqw;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    font-size: 17.5cqw;
+    line-height: 0.6;
+    padding-bottom: 5cqw;
+  }
+  .drafts span {
+    color: var(--white);
+    -webkit-text-stroke: 2px var(--black);
+    paint-order: stroke fill;
+    margin-bottom: 0.02em;
+  }
+  .drafts b {
+    margin-top: 0.1em;
+    font-size: 20.5cqw;
+    line-height: 0.76;
+    color: var(--blue);
+    border-bottom: 1.4cqw solid var(--blue);
+  }
+
+  /* write, quit: it */
+  .it {
+    position: absolute;
+    inset: 0 0 0 var(--edge);
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-content: center;
+    font-size: 27.5cqw;
+    line-height: 0.86;
+  }
+  .it span:nth-child(3n + 1) {
+    text-align: right;
+  }
+  .it b {
+    color: var(--yellow);
+  }
+
+  /* thirty tabs, one home */
+  .houses {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: var(--blue);
+    stroke-width: 0.7;
+    fill: #0830a3;
+  }
+  .houses .found {
+    fill: var(--yellow);
+  }
+
+  /* the signal goes, the map stays */
+  .signal {
+    position: absolute;
+    inset: 0 0 0 var(--edge);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    font-size: 9.4cqw;
+    line-height: 0.76;
+    color: var(--white);
+  }
+  .signal b {
+    font-size: 31cqw;
+    line-height: 0.84;
+    margin: -0.13em 0 0 -0.03em;
+    color: var(--black);
+  }
+
+  /* a phone */
+  .dial {
+    position: absolute;
+    inset: 4cqw;
+    width: calc(100% - 8cqw);
+    height: calc(100% - 8cqw);
+    fill: var(--black);
+    font-size: 12px;
+  }
+  .dial .hole {
+    fill: var(--white);
+  }
+  .dial .hub {
+    fill: var(--red);
+  }
+  .dial text {
+    fill: var(--white);
+  }
+  .plate {
+    transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .dial:hover .plate {
+    transform: rotate(145deg);
+  }
+
+  /* up */
+  .lift {
+    position: absolute;
+    inset: 0 0 0 var(--edge);
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 2cqw;
+    font-size: 27cqw;
+  }
+  .lift b {
+    margin-left: 0.01em;
+    transform: translateY(-0.6em);
+    color: var(--red);
+  }
+
+  /* eight legs, nine squares */
+  .play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: end;
+  }
+  .play svg {
+    background: var(--red);
+    width: 100%;
+    fill: var(--black);
+  }
+  .thread,
+  .leg {
+    fill: none;
+    stroke: var(--black);
+    stroke-width: 3.4;
+  }
+  .thread {
+    stroke-width: 1.2;
+  }
+  .eye {
+    fill: var(--white);
+  }
+  .nine {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--white);
+    color: var(--black);
+    aspect-ratio: 1;
+    font-size: 8cqw;
+  }
+  .nine span {
+    display: grid;
+    place-items: center;
+    padding-top: 0.14em;
+    letter-spacing: 0;
+  }
+  .nine span:nth-child(even) {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  /* --- we, me --- */
+  .contact {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    align-items: end;
+    padding: 6cqw var(--edge) 32px;
+    background: var(--red);
+    color: var(--white);
+  }
+  .me {
+    grid-column: 1 / 9;
+    font-size: 46cqw;
+    font-weight: 700;
+    line-height: 0.62;
+    letter-spacing: -0.07em;
+    padding-bottom: 0.1em;
+    color: var(--black);
+  }
+  .me span {
+    display: inline-block;
+    transform-origin: 53% 58%;
+    transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.35s;
+  }
+  .me[data-one] span {
+    transform: rotate(180deg);
+  }
+  .contact > div {
+    grid-column: 9 / -1;
+  }
+  .contact h2 {
+    font-size: clamp(2.25rem, 3.4cqw, 4rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .contact p + p,
+  .contact h2 + p {
+    margin-top: 1em;
+  }
+  .write {
+    display: block;
+    width: fit-content;
+    margin: 28px 0;
+    padding: 16px 24px 12px;
+    background: var(--yellow);
+    color: var(--black);
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-decoration: none;
+  }
+  .write:hover {
+    background: var(--black);
+    color: var(--yellow);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    font-weight: 700;
+  }
+  .links a {
+    color: inherit;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+
+  @media (max-width: 899px) {
+    :global(:root) {
+      --edge: 18px;
+    }
+    h1 {
+      grid-template-columns: 1fr;
+      padding-top: 24px;
+    }
+    .hand,
+    .back {
+      font-size: 7.6cqw;
+    }
+    .pro {
+      font-size: 58cqw;
+      line-height: 0.76;
+      padding-bottom: 7cqw;
+    }
+    .ends {
+      padding: 0;
+    }
+    .blem,
+    .duct {
+      font-size: 43cqw;
+    }
+    .back {
+      padding: 1cqw 0 0;
+    }
+    .hero-foot {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding-top: 32px;
+    }
+    .hero-foot p:last-child {
+      grid-column: 1;
+    }
+    .pavement {
+      grid-template-columns: repeat(8, 1fr);
+    }
+    /* Half as many columns, so drop the right half of each row. */
+    .paver:nth-child(16n),
+    .paver:nth-child(16n + 9),
+    .paver:nth-child(16n + 10),
+    .paver:nth-child(16n + 11),
+    .paver:nth-child(16n + 12),
+    .paver:nth-child(16n + 13),
+    .paver:nth-child(16n + 14),
+    .paver:nth-child(16n + 15) {
+      display: none;
+    }
+    .hours {
+      font-size: 11cqw;
+      right: var(--edge);
+      bottom: 5cqw;
+    }
+    .drafts {
+      font-size: 27cqw;
+    }
+    .drafts b {
+      font-size: 31cqw;
+    }
+    .it {
+      font-size: 40cqw;
+    }
+    .signal {
+      font-size: 14cqw;
+    }
+    .signal b {
+      font-size: 45cqw;
+    }
+    .lift {
+      font-size: 39cqw;
+    }
+    .nine {
+      font-size: 13cqw;
+    }
+    .contact {
+      display: block;
+      padding-bottom: 80px;
+    }
+    .me {
+      font-size: 66cqw;
+      padding: 0.1em 0 0.22em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html) {
+      scroll-behavior: auto;
+    }
+    .paver,
+    .plate,
+    .me span {
+      transition: none;
+    }
+  }
+</style>

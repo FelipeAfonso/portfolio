@@ -1,0 +1,645 @@
+---
+import "@fontsource/old-standard-tt/400.css";
+import "@fontsource/old-standard-tt/400-italic.css";
+import "@fontsource/old-standard-tt/700.css";
+import "@fontsource/reenie-beanie/400.css";
+import "@fontsource/noto-music/music-400.css";
+import LookLayout from "../../layouts/LookLayout.astro";
+import Score from "../../components/looks/Score.astro";
+import { look_person, look_projects } from "../../../content/looks";
+import { engrave } from "../../scripts/looks/engrave";
+import { phrases } from "../../scripts/looks/lead_sheet_score";
+import { Image } from "astro:assets";
+
+/* Heights and widths here are in staff spaces, like the engraver's. */
+const plate_height = 17.4;
+const text_width = 21;
+const phone_system = 40;
+
+const sections = phrases.map((phrase) => {
+  const project =
+    phrase.key === "intro" || phrase.key === "coda"
+      ? null
+      : look_projects[phrase.key];
+  const shots = (project?.shots ?? []).slice(0, 2);
+  const plates = shots.reduce(
+    (sum, { src }) => sum + (plate_height * src.width) / src.height + 2,
+    0,
+  );
+  const signature = phrase.key === "intro";
+  const drafted = phrase.drafted ?? 0;
+  const [wide] = engrave(phrase.bars, {
+    width: project ? 3 + text_width + 3 + plates + 3 : 0,
+    signature,
+    drafted,
+  });
+  const stacked = engrave(phrase.bars, {
+    system: phone_system,
+    signature,
+    drafted,
+  });
+  /* The stack sits where a lead sheet has its chords, one name to a bar. */
+  const chords = phrase.bars.map((_, bar) => project?.stack[bar] ?? "");
+  return { ...phrase, project, shots, wide, stacked, chords, signature };
+});
+
+const [ask, reply] = look_person.headline;
+const [, intro_rest] = look_person.intro.split("one. ");
+---
+
+<LookLayout
+  title="Felipe Afonso — Lead sheet"
+  description={look_person.intro}
+  themeColor="#eef1f4"
+  slug="lead-sheet"
+>
+  <main id="stage">
+    <div id="window">
+      <div id="marker" aria-hidden="true"></div>
+      <div id="track">
+        {
+          sections.map((section, i) => (
+            <section
+              class:list={["phrase", section.key]}
+              id={section.key}
+              data-phrase
+              data-harmony={JSON.stringify(section.harmony)}
+              style={`--span: ${section.wide?.width ?? 0}`}
+            >
+              <div class="above">
+                {section.key === "intro" && (
+                  <div class="title">
+                    <h1>
+                      <span>{ask}</span> <span>{reply}</span>
+                    </h1>
+                    <p class="tempo">Medium bossa, one player</p>
+                    <p class="composer">{look_person.name}</p>
+                  </div>
+                )}
+                {section.project && (
+                  <>
+                    <div class="text">
+                      <p class="mark">{section.mark}</p>
+                      <h2>{section.project.name}</h2>
+                      <p class="role">
+                        {section.project.role}. {section.project.years}.
+                      </p>
+                      <p class="sr-only">{section.project.headline}</p>
+                      <p>{section.project.body}</p>
+                      {section.project.links && (
+                        <p class="links">
+                          {section.project.links.map((link) => (
+                            <a href={link.href} target="_blank" rel="noopener">
+                              {link.label}
+                            </a>
+                          ))}
+                        </p>
+                      )}
+                    </div>
+                    {section.shots.map((shot) => (
+                      <Image
+                        class="plate"
+                        src={shot.src}
+                        alt={shot.alt}
+                        widths={[640, 960, 1440]}
+                        sizes="(min-width: 900px) 640px, 92vw"
+                        loading={i < 2 ? "eager" : "lazy"}
+                      />
+                    ))}
+                  </>
+                )}
+                {section.key === "coda" && (
+                  <div class="text">
+                    <p class="mark">
+                      <span class="coda-sign">𝄌</span>
+                    </p>
+                    <h2>{look_person.close}</h2>
+                    <p>{look_person.close_note}</p>
+                    <p class="links">
+                      <a class="write" href={look_person.email}>
+                        Write to me
+                      </a>
+                      {look_person.links.map((link) => (
+                        <a href={link.href}>{link.label}</a>
+                      ))}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div class="wide">
+                {section.wide && (
+                  <Score
+                    system={section.wide}
+                    chords={section.chords}
+                    remark={section.remark}
+                    lines={false}
+                    signature={section.signature}
+                    final={section.key === "coda"}
+                  />
+                )}
+              </div>
+              <div class="stacked">
+                {section.stacked.map((system, line) => (
+                  <Score
+                    system={system}
+                    chords={section.chords}
+                    remark={section.remark}
+                    lines={true}
+                    signature={section.signature && line === 0}
+                    final={
+                      section.key === "coda" &&
+                      line === section.stacked.length - 1
+                    }
+                  />
+                ))}
+              </div>
+
+              <div class="below">
+                {section.key === "intro" && <p class="prose">{intro_rest}</p>}
+                {section.key === "intro" && (
+                  <ol class="form" aria-label="Form">
+                    {sections.slice(1).map((part) => (
+                      <li>
+                        <a href={`#${part.key}`} data-form>
+                          <b>{part.mark}</b>
+                          {part.project?.name.replace(" Ventures", "") ??
+                            "Write to me"}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {section.project && (
+                  <ul class="facts">
+                    {section.project.facts.map((fact) => (
+                      <li>
+                        <b>{fact.value}</b>
+                        <span>{fact.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {section.project?.note && (
+                  <p class="note-text">{section.project.note}</p>
+                )}
+                {section.key === "coda" && (
+                  <p class="prose">
+                    {look_person.method} {look_person.degree}.{" "}
+                    {look_person.place}.
+                  </p>
+                )}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+  <div class="stand">
+    <nav aria-label="Song form">
+      {
+        sections.map((section) => (
+          <a
+            href={`#${section.key}`}
+            data-form
+            aria-label={section.project?.name ?? section.mark}
+          >
+            {section.mark}
+          </a>
+        ))
+      }
+    </nav>
+    <button id="play" type="button">
+      <svg viewBox="0 0 12 12" aria-hidden="true">
+        <path class="go" d="M2 .5 11.5 6 2 11.5Z"></path>
+        <path class="halt" d="M1.5 1.5h9v9h-9Z"></path>
+      </svg>
+      <span>Play</span>
+    </button>
+  </div>
+</LookLayout>
+
+<script>
+  import { start_lead_sheet } from "../../scripts/looks/lead_sheet";
+  start_lead_sheet();
+</script>
+
+<style>
+  :global(:root) {
+    --paper: #eef1f4;
+    --ink: #10131a;
+    --grey: #59616e;
+    --marker: #fff13a;
+    --red: #d8232f;
+    --text: "Old Standard TT", serif;
+    --hand: "Reenie Beanie", cursive;
+    --switch-font: 700 16px/1 "Old Standard TT", serif;
+    --switch-ink: #10131a;
+    --switch-bg: #eef1f4;
+    --switch-border: 1.5px solid #10131a;
+    --switch-left: 16px;
+    --switch-bottom: 14px;
+  }
+  :global(html) {
+    background: var(--paper);
+    scroll-padding-top: 20px;
+  }
+  :global(body) {
+    color: var(--ink);
+    font: 400 1.1875rem/1.42 var(--text);
+  }
+  :global(::selection) {
+    background: var(--marker);
+    color: var(--ink);
+  }
+  :global(:focus-visible) {
+    outline: 2px solid var(--red);
+    outline-offset: 3px;
+  }
+
+  /* --- one column, one system under another --- */
+  .phrase {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px 76px;
+  }
+  .wide,
+  #marker {
+    display: none;
+  }
+  .title {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 28px 0 0;
+  }
+  h1 {
+    grid-column: 1 / -1;
+    font: 700 clamp(3rem, 14.4vw, 6.4rem) / 0.9 var(--text);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    margin-bottom: 0.45em;
+  }
+  h1 span {
+    display: block;
+  }
+  .tempo {
+    font-weight: 700;
+  }
+  .composer {
+    font-style: italic;
+  }
+  .mark {
+    width: fit-content;
+    min-width: 1.6em;
+    padding: 0.08em 0.36em 0.12em;
+    border: 2px solid;
+    font: 700 1.625rem/1.1 var(--text);
+    text-align: center;
+  }
+  .coda .mark {
+    padding: 0;
+    border: 0;
+  }
+  .coda-sign {
+    font: 400 3rem/1 "Noto Music";
+  }
+  h2 {
+    margin-top: 0.25em;
+    font: 700 2.75rem/1 var(--text);
+    letter-spacing: -0.02em;
+  }
+  .role {
+    margin: 0.3em 0 0.7em;
+    font-style: italic;
+    line-height: 1.25;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    margin-top: 0.6em;
+    font-weight: 700;
+  }
+  .links a {
+    color: inherit;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .links a:hover,
+  .form a:hover {
+    background: var(--marker);
+  }
+  .write {
+    background: var(--marker);
+    box-shadow: 0 0 0 5px var(--marker);
+    margin: 0 4px;
+  }
+  .plate {
+    width: 100%;
+    margin-top: 18px;
+    border: 1.5px solid var(--ink);
+  }
+  .facts {
+    display: grid;
+    gap: 6px;
+  }
+  .facts li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+    line-height: 1.2;
+  }
+  .facts b {
+    font: 400 2.9rem/0.86 var(--hand);
+    letter-spacing: -0.02em;
+    word-spacing: -0.16em;
+    color: var(--red);
+    white-space: nowrap;
+  }
+  .note-text {
+    margin-top: 0.8em;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--grey);
+  }
+  .form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 18px;
+    margin-top: 1.2em;
+  }
+  .form a {
+    display: block;
+    padding: 4px 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .form b {
+    display: inline-block;
+    min-width: 1.7em;
+    margin-right: 0.3em;
+  }
+  .stacked {
+    margin: 26px 0 20px;
+  }
+  .stacked :global(.score) {
+    width: 100%;
+    height: auto;
+    margin-top: 6px;
+  }
+
+  .stand {
+    position: fixed;
+    z-index: 80;
+    right: 16px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .stand nav {
+    display: none;
+  }
+  #play {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 39px;
+    padding: 0 18px 0 15px;
+    border: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font: 700 1.125rem/1 var(--text);
+    cursor: pointer;
+  }
+  #play:hover {
+    background: var(--red);
+  }
+  #play svg {
+    width: 12px;
+    fill: currentColor;
+  }
+  #play .halt,
+  #play[data-on] .go {
+    display: none;
+  }
+  #play[data-on] .halt {
+    display: block;
+  }
+  :global(html:not(.js)) .stand {
+    display: none;
+  }
+
+  /* --- one long line, scrolled sideways --- */
+  @media (min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+    :global(.js) {
+      #window {
+        --sp: 2.1vh;
+        --staff: 56.5vh;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: clip;
+        font-size: 2.15vh;
+        line-height: 1.4;
+      }
+      #track {
+        position: relative;
+        display: flex;
+        width: max-content;
+        height: 100%;
+        will-change: translate;
+      }
+      /* The five lines never break, so they belong to the track. */
+      #track::before {
+        content: "";
+        position: absolute;
+        inset: var(--staff) 0 auto;
+        height: calc(var(--sp) * 4 + 1.5px);
+        background: repeating-linear-gradient(
+          var(--ink) 0 1.5px,
+          transparent 1.5px var(--sp)
+        );
+      }
+      #marker {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: calc(var(--staff) - var(--sp) * 0.7);
+        height: calc(var(--sp) * 5.4);
+        background: var(--marker);
+        clip-path: polygon(
+          0 2%,
+          100% 0,
+          calc(100% - 5px) 14%,
+          calc(100% - 1px) 31%,
+          calc(100% - 7px) 52%,
+          calc(100% - 2px) 70%,
+          calc(100% - 6px) 88%,
+          calc(100% - 1px) 99%,
+          0 100%
+        );
+      }
+      .phrase {
+        position: relative;
+        flex: none;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+      .intro {
+        padding-right: 5vw;
+      }
+      .stacked {
+        display: none;
+      }
+      .wide {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: calc(var(--staff) - var(--sp) * 5);
+        pointer-events: none;
+      }
+      .wide :global(.score) {
+        width: calc(var(--sp) * var(--wide));
+        max-width: none;
+        height: calc(var(--sp) * 16);
+      }
+      .phrase::before {
+        content: "";
+        display: block;
+        width: calc(var(--sp) * var(--span));
+      }
+      .above {
+        position: absolute;
+        top: 4.5vh;
+        left: calc(var(--sp) * 1);
+        height: calc(var(--staff) - 12vh);
+        display: flex;
+        align-items: flex-start;
+        gap: calc(var(--sp) * 2);
+        width: max-content;
+      }
+      .text {
+        width: calc(var(--sp) * 21);
+        margin-right: calc(var(--sp) * 1);
+      }
+      .mark {
+        float: left;
+        margin: 0.1em 0.5em 0 0;
+        font-size: 3.2vh;
+      }
+      h2 {
+        margin: 0;
+        font-size: 4.4vh;
+      }
+      .role {
+        clear: left;
+        padding-top: 0.45em;
+        margin: 0 0 0.5em;
+      }
+      .plate {
+        width: auto;
+        height: calc(var(--sp) * 17.4);
+        max-width: none;
+        margin: 0;
+      }
+      .title {
+        width: calc(100vw - 9vh);
+        padding: 0;
+      }
+      h1 {
+        font-size: min(14.6vh, 8.6vw);
+        line-height: 0.9;
+        margin-bottom: 0.27em;
+        letter-spacing: -0.035em;
+      }
+      .tempo,
+      .composer {
+        font-size: 2.7vh;
+      }
+      .below {
+        position: absolute;
+        top: calc(var(--staff) + var(--sp) * 11.6);
+        left: calc(var(--sp) * 1);
+        display: flex;
+        align-items: baseline;
+        gap: 6vh;
+        width: max-content;
+      }
+      .facts {
+        display: flex;
+        gap: 6vh;
+      }
+      .facts b {
+        font-size: 6.6vh;
+      }
+      .facts span {
+        max-width: 24ch;
+      }
+      .note-text {
+        margin: 0;
+        font-size: 1.9vh;
+        max-width: 30ch;
+      }
+      .prose {
+        width: calc(var(--sp) * 26);
+      }
+      .form {
+        grid-template-columns: repeat(5, auto);
+        gap: 0.2vh 3.4vh;
+        margin: 0;
+      }
+      .form a {
+        padding: 0.3vh 0;
+      }
+      .coda {
+        min-width: 100vw;
+      }
+      /* The last screen is the end of the line, so that is where this sits. */
+      .coda :is(.above, .below) {
+        left: max(var(--sp), calc(100% - 100vw + var(--sp) * 2));
+      }
+      .coda .text {
+        width: calc(var(--sp) * 34);
+      }
+      .coda .mark {
+        margin: 0 1.4vh 0 0;
+      }
+      .coda .coda-sign {
+        display: block;
+        font-size: 11vh;
+        line-height: 0.72;
+      }
+      .coda h2 {
+        overflow: hidden;
+        padding-bottom: 0.1em;
+        font-size: 6.6vh;
+        text-wrap: balance;
+      }
+      .coda .text p:not(.mark) {
+        margin-top: 0.7em;
+        clear: left;
+      }
+      .coda .prose {
+        width: calc(var(--sp) * 44);
+      }
+      .stand nav[aria-label] {
+        display: flex;
+        gap: 2px;
+      }
+      .stand nav a {
+        padding: 6px 9px;
+        color: var(--ink);
+        font: 700 1rem/1.2 var(--text);
+        text-decoration: none;
+      }
+      .stand nav a:hover,
+      .stand nav a[aria-current] {
+        background: var(--marker);
+      }
+    }
+  }
+</style>
