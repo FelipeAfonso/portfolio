@@ -205,13 +205,16 @@ export function start_town() {
       const key = button.dataset["visit"] ?? null;
       visit(open?.key === key ? null : key, true);
     });
-  document.querySelectorAll("[data-leave]").forEach((button) =>
-    button.addEventListener("click", () => {
-      const key = open?.key;
-      visit(null);
-      document.querySelector<HTMLElement>(`[data-visit="${key}"]`)?.focus();
-    }),
-  );
+  /* Focus inside a closing panel goes back to the button that opened it. */
+  const leave = () => {
+    const key = open?.key;
+    const inside = document.activeElement?.closest("[data-panel]");
+    visit(null);
+    if (inside)
+      buttons.find((button) => button.dataset["visit"] === key)?.focus();
+  };
+  for (const button of document.querySelectorAll("[data-leave]"))
+    button.addEventListener("click", leave);
   const turn = (steps: number) => {
     yaw_aim =
       Math.PI / 4 +
@@ -231,7 +234,7 @@ export function start_town() {
   });
   addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === "Escape") visit(null);
+    if (event.key === "Escape") leave();
     if (event.key === "q") turn(-1);
     if (event.key === "e") turn(1);
   });
@@ -254,6 +257,7 @@ export function start_town() {
 
   let drag: { x: number; yaw: number; moved: boolean } | null = null;
   canvas.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
     drag = { x: event.clientX, yaw: yaw_aim, moved: false };
     canvas.setPointerCapture(event.pointerId);
   });
@@ -270,7 +274,8 @@ export function start_town() {
   canvas.addEventListener("pointerleave", () => (hovered = null));
   canvas.addEventListener("pointercancel", () => (drag = null));
   canvas.addEventListener("pointerup", (event) => {
-    if (drag?.moved) turn(0);
+    if (!drag) return;
+    if (drag.moved) turn(0);
     else {
       const block = block_under(event);
       visit(block && block !== open ? block.key : null);

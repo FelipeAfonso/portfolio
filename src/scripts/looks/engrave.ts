@@ -14,6 +14,8 @@ export type Note = {
   flag: boolean;
   ledgers: number[];
   tie?: string;
+  /* The far end of a tie: drawn, but not struck again. */
+  held: boolean;
   drafted: boolean;
 };
 
@@ -36,6 +38,7 @@ type Raw = {
   pitch: string;
   length: number;
   tied: boolean;
+  held: boolean;
   syllable?: string;
 };
 
@@ -64,16 +67,31 @@ const text_width = (text: string) =>
 
 const natural = (length: number) => 1.9 + Math.sqrt(length) * 1.35;
 
+/* Lengths no single symbol can show. The odd eighth comes first when the note
+   starts off the beat. Rests are split too, but never tied. */
+function split(length: number, at: number, rest: boolean) {
+  if (length === 5) return at % 2 ? [1, 4] : [4, 1];
+  if (length === 3 && rest) return at % 2 ? [1, 2] : [2, 1];
+  return [length];
+}
+
 function parse(bars: string[]): Raw[][] {
+  let held = false;
   return bars.map((bar, index) => {
     let at = index * BAR;
-    const notes = bar.split(" ").map((token) => {
+    const notes = bar.split(" ").flatMap((token) => {
       const [pitch = "r", raw_length = "1", syllable] = token.split(":");
-      const length = parseInt(raw_length);
-      const note: Raw = { at, pitch, length, tied: raw_length.endsWith("~") };
-      if (syllable) note.syllable = syllable;
-      at += length;
-      return note;
+      const rest = pitch === "r";
+      const parts = split(parseInt(raw_length), at, rest);
+      return parts.map((length, i) => {
+        const last = i === parts.length - 1;
+        const tied = !rest && (!last || raw_length.endsWith("~"));
+        const note: Raw = { at, pitch, length, tied, held };
+        if (syllable && i === 0) note.syllable = syllable;
+        held = tied;
+        at += length;
+        return note;
+      });
     });
     if (at !== (index + 1) * BAR)
       throw new Error(`Bar "${bar}" is not ${BAR} eighths long`);
@@ -167,6 +185,7 @@ export function engrave(bars: string[], options: Options): System[] {
             midi: midi_of(raw.pitch),
             up: step < 4,
             flag: raw.length === 1,
+            held: raw.held,
             drafted,
             ledgers: [...(step <= -2 ? [5] : []), ...(step >= 10 ? [-1] : [])],
           };

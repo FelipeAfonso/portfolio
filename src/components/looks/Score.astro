@@ -118,7 +118,7 @@ const knots = system.knots.map(([at, x]) => [at, r(x)]);
           class:list={["note", { drafted: note.drafted }]}
           data-at={note.at}
           data-midi={note.midi}
-          data-length={note.length}
+          data-held={note.held}
         >
           {note.ledgers.map((y) => (
             <path class="bar" d={`M${r(note.x - 1)} ${y}H${r(note.x + 1)}`} />

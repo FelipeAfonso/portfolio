@@ -739,9 +739,11 @@ const [headline_ask, headline_answer] = look_person.headline;
       --switch-bottom: 14px;
       --switch-right: 14px;
       --switch-writing: horizontal-tb;
+      /* The board stays on screen, so it leaves room for the reading. */
+      --board: min(100vw, 55svh);
     }
     :global(html) {
-      scroll-padding-top: calc(100vw + 20px);
+      scroll-padding-top: calc(var(--board) + 20px);
     }
     :global(body) {
       font-size: 1.1875rem;
@@ -758,6 +760,9 @@ const [headline_ask, headline_answer] = look_person.headline;
       background: linear-gradient(var(--blood) 88%, transparent);
     }
     .frame {
+      width: 100%;
+      max-width: var(--board);
+      margin-inline: auto;
       padding: 10px;
       border-radius: 14px;
       box-shadow: inset 0 0 0 2px rgb(236 220 185 / 0.5);
@@ -794,6 +799,18 @@ const [headline_ask, headline_answer] = look_person.headline;
     article,
     .closing {
       padding: 40px 0 70px;
+    }
+  }
+  /* Too short to share the screen: the board scrolls away with the page. */
+  @media (max-width: 899px) and (max-height: 560px) {
+    :global(:root) {
+      --board: min(100vw, 94svh);
+    }
+    :global(html) {
+      scroll-padding-top: 20px;
+    }
+    .table {
+      position: relative;
     }
   }
   @media (prefers-reduced-motion: reduce) {

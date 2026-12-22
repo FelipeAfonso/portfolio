@@ -74,6 +74,7 @@ export function start_lead_sheet() {
   const sideways = matchMedia(
     "(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)",
   );
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   let events: Event[] = [];
   let knots: Knot[] = [];
@@ -123,7 +124,9 @@ export function start_lead_sheet() {
           raw.map(([at, x]) => [at, box.left - shift + x * unit]),
         );
         for (const [at, x] of x_at) knots.push({ time: start + at, x, score });
-        for (const note of score.querySelectorAll<SVGGElement>(".note")) {
+        for (const note of score.querySelectorAll<SVGGElement>(
+          ".note:not([data-held])",
+        )) {
           const at = Number(note.dataset["at"]);
           events.push({
             time: start + at,
@@ -241,7 +244,10 @@ export function start_lead_sheet() {
       const score = knots.findLast((knot) => knot.time <= time)?.score;
       if (score && score !== shown) {
         shown = score;
-        score.scrollIntoView({ block: "center", behavior: "smooth" });
+        score.scrollIntoView({
+          block: "center",
+          behavior: still.matches ? "instant" : "smooth",
+        });
       }
     }
     if (time >= (knots.at(-1)?.time ?? 0)) {
@@ -276,7 +282,7 @@ export function start_lead_sheet() {
   });
 
   const go_to = (phrase: HTMLElement, smooth: boolean) => {
-    const behavior = smooth ? "smooth" : "instant";
+    const behavior = smooth && !still.matches ? "smooth" : "instant";
     if (!sideways.matches) phrase.scrollIntoView({ behavior });
     else {
       const x = clamp(phrase.offsetLeft - innerWidth * 0.06, 0, travel);
@@ -291,12 +297,14 @@ export function start_lead_sheet() {
     event.preventDefault();
     history.replaceState(null, "", link.hash);
     go_to(phrase, true);
+    phrase.focus({ preventScroll: true });
   });
   /* Tabbing to a link brings its phrase on screen. */
   track.addEventListener("focusin", (event) => {
     if (!sideways.matches || !(event.target instanceof HTMLElement)) return;
     const box = event.target.getBoundingClientRect();
     const phrase = event.target.closest<HTMLElement>("[data-phrase]");
+    if (phrase === event.target) return;
     if (phrase && (box.left < 0 || box.right > innerWidth))
       scrollTo({
         top: clamp(scrollY + box.left - innerWidth * 0.4, 0, travel),

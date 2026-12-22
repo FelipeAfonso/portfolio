@@ -109,9 +109,14 @@ const projects = [
       <p>{look_person.intro}</p>
       <p>{look_person.method}</p>
       <dl>
-        <div><dt>9 years</dt><dd>shipping software</dd></div>
-        <div><dt>M.Sc.</dt><dd>Computer Science, UFSCar</dd></div>
-        <div><dt>Team of 5</dt><dd>led, at Santos Lab</dd></div>
+        {
+          look_person.facts.map((fact) => (
+            <div>
+              <dt>{fact.value}</dt>
+              <dd>{fact.label}</dd>
+            </div>
+          ))
+        }
       </dl>
       <h3>{look_person.close}</h3>
       <p>{look_person.close_note}</p>

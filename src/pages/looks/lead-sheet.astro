@@ -44,7 +44,8 @@ const sections = phrases.map((phrase) => {
 });
 
 const [ask, reply] = look_person.headline;
-const [, intro_rest] = look_person.intro.split("one. ");
+/* The tune sings the first sentence; the prose under it carries on from there. */
+const intro_rest = look_person.intro.split("one. ").at(-1);
 ---
 
 <LookLayout
@@ -63,6 +64,7 @@ const [, intro_rest] = look_person.intro.split("one. ");
               class:list={["phrase", section.key]}
               id={section.key}
               data-phrase
+              tabindex="-1"
               data-harmony={JSON.stringify(section.harmony)}
               style={`--span: ${section.wide?.width ?? 0}`}
             >
@@ -86,6 +88,9 @@ const [, intro_rest] = look_person.intro.split("one. ");
                       </p>
                       <p class="sr-only">{section.project.headline}</p>
                       <p>{section.project.body}</p>
+                      <p class="sr-only">
+                        Built with {section.project.stack.join(", ")}.
+                      </p>
                       {section.project.links && (
                         <p class="links">
                           {section.project.links.map((link) => (
@@ -156,7 +161,14 @@ const [, intro_rest] = look_person.intro.split("one. ");
               </div>
 
               <div class="below">
-                {section.key === "intro" && <p class="prose">{intro_rest}</p>}
+                {section.key === "intro" && (
+                  <>
+                    <p class="sr-only">{look_person.intro}</p>
+                    <p class="prose" aria-hidden="true">
+                      {intro_rest}
+                    </p>
+                  </>
+                )}
                 {section.key === "intro" && (
                   <ol class="form" aria-label="Form">
                     {sections.slice(1).map((part) => (
@@ -256,6 +268,10 @@ const [, intro_rest] = look_person.intro.split("one. ");
   :global(:focus-visible) {
     outline: 2px solid var(--red);
     outline-offset: 3px;
+  }
+
+  .phrase:focus-visible {
+    outline: none;
   }
 
   /* --- one column, one system under another --- */

@@ -457,7 +457,7 @@ const [headline_ask, headline_answer] = look_person.headline;
     background: #fff;
     border: var(--line);
   }
-  #course-nav[data-on] {
+  #course-nav:is([data-on], :focus-within) {
     translate: 0 -50%;
   }
   #course-nav a {

@@ -61,6 +61,11 @@ export const look_person = {
   place: "Brazil, working remotely",
   years: "9 years shipping",
   degree: "M.Sc. Computer Science, UFSCar",
+  facts: [
+    { value: "9 years", label: "shipping software" },
+    { value: "M.Sc.", label: "Computer Science, UFSCar" },
+    { value: "Team of 5", label: "led, at Santos Lab" },
+  ] satisfies LookFact[],
   close: "Have a problem that needs an owner, not a committee?",
   close_note: "Send me the messy version. I’ll come back with where I’d start.",
   email: "mailto:fmunhozafonso@gmail.com",

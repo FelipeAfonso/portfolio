@@ -174,7 +174,11 @@ export function start_seance() {
 
   const attempt = (digit: number) => {
     const element = cell_at(selected);
-    if (!element || grid[selected]) return;
+    if (element?.dataset["selected"] === undefined) {
+      status.textContent = "Pick a square first.";
+      return;
+    }
+    if (grid[selected]) return;
     if (answer[selected] === digit) {
       by_hand++;
       write(selected, digit);
@@ -209,6 +213,7 @@ export function start_seance() {
     select(index);
   });
   board.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
     const steps: Record<string, number> = {
       ArrowUp: -9,
       ArrowDown: 9,
@@ -250,7 +255,12 @@ export function start_seance() {
         void solve_box(box);
       }
     },
-    { rootMargin: "-35% 0px -45% 0px" },
+    /* On narrow screens the board covers the upper half, so read below it. */
+    {
+      rootMargin: matchMedia("(max-width: 899px)").matches
+        ? "-56% 0px -24% 0px"
+        : "-35% 0px -45% 0px",
+    },
   );
   for (const reading of readings) watch.observe(reading);
 
