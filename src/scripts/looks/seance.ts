@@ -98,6 +98,7 @@ export function start_seance() {
     face.textContent = String(digit);
     element.dataset["state"] = "written";
     label(cell);
+    if (cell === selected) document.body.removeAttribute("data-playing");
     const box = box_of(cell);
     const full = grid.every((value, i) => box_of(i) !== box || value > 0);
     if (full) reveal(box);
@@ -181,9 +182,9 @@ export function start_seance() {
     if (grid[selected]) return;
     if (answer[selected] === digit) {
       by_hand++;
-      write(selected, digit);
       status.textContent = "Yes.";
-      document.body.removeAttribute("data-playing");
+      /* Has its own words for the last square. */
+      write(selected, digit);
     } else {
       status.textContent = `No. Not ${digit}.`;
       element.animate(

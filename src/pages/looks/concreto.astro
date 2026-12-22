@@ -278,8 +278,10 @@ const digits = [5, 3, 4, 6, 7, 2, 1, 9, 8];
     color: var(--yellow);
   }
   :global(:focus-visible) {
-    outline: 4px solid var(--yellow);
-    outline-offset: 2px;
+    /* Two rings, so one of them shows on every ground. */
+    outline: 4px solid var(--black);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #fff;
   }
   main {
     container-type: inline-size;
@@ -338,6 +340,8 @@ const digits = [5, 3, 4, 6, 7, 2, 1, 9, 8];
     grid-template-columns: 1fr 1fr 1fr;
     gap: 10px 24px;
     align-items: end;
+    /* Small type on the red needs the full white. */
+    color: #fff;
   }
   .hero-foot p:last-child {
     grid-column: 3;
@@ -633,6 +637,7 @@ const digits = [5, 3, 4, 6, 7, 2, 1, 9, 8];
   }
   .contact > div {
     grid-column: 9 / -1;
+    color: #fff;
   }
   .contact h2 {
     font-size: clamp(2.25rem, 3.4cqw, 4rem);

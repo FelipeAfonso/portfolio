@@ -275,6 +275,8 @@ export function start_lead_sheet() {
       last_x = from;
       time = 0;
     }
+    /* Crossing leaves out its first moment, so strike the opening here. */
+    if (sideways.matches && last_x <= from) cross(-0.01, 0);
     expected_scroll = -1;
     last_frame = performance.now();
     set_playing(true);
