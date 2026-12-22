@@ -1,12 +1,12 @@
 import type { ImageMetadata } from "astro";
-import niterra_dashboard from "./images/niterra/niterra-dashboard.png";
+import niterra_presentation from "./images/niterra/niterra-presentation.png";
 import niterra_captable from "./images/niterra/niterra-captable.png";
+import crisalida_draft from "./images/crisalida/crisalida-draft.png";
 import crisalida_workbench from "./images/crisalida/crisalida-workbench.png";
-import crisalida_assistant from "./images/crisalida/crisalida-assistant.png";
-import writequit_board from "./images/pitch/writequit-board.webp";
-import writequit_time from "./images/pitch/writequit-time.webp";
-import pondera_pontue from "./images/pitch/pondera-pontue.png";
+import writequit_palette from "./images/pitch/writequit-palette.webp";
+import writequit_client_board from "./images/pitch/writequit-client-board.webp";
 import pondera_compare from "./images/pitch/pondera-compare.png";
+import pondera_ranking from "./images/pitch/pondera-decida-wide.png";
 import flora_mapa from "./images/Flora-Mapa.png";
 import flora_dashboard from "./images/Flora-Dashboard.png";
 import homeoptions_portal from "./images/HomeOptions.png";
@@ -48,13 +48,14 @@ export const look_person = {
   name: "Felipe Afonso",
   headline: ["Hand me a problem.", "I’ll hand back a working product."],
   intro:
-    "I work like an embedded product team of one. I take a problem from rough idea to a running product: design, build, deploy, with minimal hand-offs in between.",
+    "Projects usually stall between design, code and deploy. I own all three, so there’s nobody to wait for. I’ve been shipping software for about nine years, and I’ve also led a team of five.",
   method:
-    "I own the whole thing, including auth, billing and the deploy pipeline. I’m comfortable across stacks, I use AI to ship faster, and I’ve led a team of five.",
+    "I own the auth, the billing and the deploy pipeline too. I work in SvelteKit, React, Next.js, Go and Rust, and I use AI to ship faster.",
   place: "Brazil, working remotely",
   degree: "M.Sc. Computer Science, UFSCar",
-  close: "Have a problem that needs an owner, not a committee?",
-  close_note: "Send me the messy version. I’ll come back with where I’d start.",
+  close: "Hand me the rough version.",
+  close_note:
+    "A few lines about what you’re stuck on is enough. I’ll come back with where I’d start and what I’d leave out.",
   email: "mailto:fmunhozafonso@gmail.com",
   links: [
     { label: "GitHub", href: "https://github.com/FelipeAfonso" },
@@ -72,17 +73,26 @@ export const look_projects: Record<LookKey, LookProject> = {
     name: "Niterra Ventures",
     role: "Internal platform, built solo at Venture Lab",
     years: "2025 to now",
-    headline: "A venture fund’s week, out of eight spreadsheets",
-    body: "One system for the whole investment lifecycle: portfolio companies, quarterly financials, cap tables, exit models, the deal funnel and board decks. The tool exports a quarterly deck in seconds and the principal finishes it by hand in about a day. It used to take 120 hours.",
+    headline: "I moved a venture fund out of eight spreadsheets",
+    body: "The fund ran on spreadsheets and a CRM workflow. Now portfolio companies, quarterly financials, cap tables, exit models and the deal funnel share one system. The deck builder reads the same numbers and exports a quarterly deck in seconds. The principal still finishes it by hand.",
     facts: [
-      { value: "120h → 1 day", label: "to finish a quarterly deck" },
-      { value: "40+", label: "people using it, ten of them 2+ hours a day" },
-      { value: "8 → 1", label: "spreadsheets folded into one system" },
+      { value: "120h → ~1 day", label: "to finish a quarterly deck" },
+      { value: "40+ people", label: "use it, at least ten for 2+ hours a day" },
+      {
+        value: "3 systems",
+        label: "wired in: Affinity, PitchBook and Webflow",
+      },
     ],
     stack: ["SvelteKit", "Bun", "Drizzle", "Turso", "LayerChart", "TipTap"],
     shots: [
-      { src: niterra_dashboard, alt: "Niterra Ventures portfolio dashboard" },
-      { src: niterra_captable, alt: "Cap table view in Niterra Ventures" },
+      {
+        src: niterra_presentation,
+        alt: "Deck builder in Niterra Ventures, with buttons to sync every slide and export to PowerPoint",
+      },
+      {
+        src: niterra_captable,
+        alt: "Cap table in Niterra Ventures, with funding rounds and ownership bars",
+      },
     ],
     note: "Screens from a public demo seeded with fictional data.",
   },
@@ -92,16 +102,25 @@ export const look_projects: Record<LookKey, LookProject> = {
     role: "AI-first product, built solo, pre-launch",
     years: "Building now",
     headline: "The assistant drafts. The professional signs.",
-    body: "A workspace for Brazil’s independent health professionals: agenda, patients and clinical documents in one place. AI drafts from the patient’s record and cites its sources. Nothing is official until someone signs it, and a signed document can’t be changed.",
+    body: "Brazil’s independent psychologists, speech therapists, physiotherapists and nutritionists end the day with their notes still unwritten. Crisálida drafts them from the patient’s record, and asks before it books or changes an appointment. Nothing it writes is official. A document counts once the professional signs it, and then nobody can edit it.",
     facts: [
-      { value: "12", label: "tools the assistant can use" },
-      { value: "56", label: "end-to-end tests in 15 suites" },
-      { value: "6 months", label: "and 130 commits, so far" },
+      { value: "Only “Sign”", label: "gets a loud button in the interface" },
+      {
+        value: "Model logged",
+        label: "with its sources, on every AI document",
+      },
+      { value: "83 E2E tests", label: "and it hasn’t launched yet" },
     ],
     stack: ["SvelteKit", "Vercel AI SDK", "OpenRouter", "TipTap", "Turso"],
     shots: [
-      { src: crisalida_workbench, alt: "Crisálida document workbench" },
-      { src: crisalida_assistant, alt: "Crisálida assistant citing sources" },
+      {
+        src: crisalida_draft,
+        alt: "Draft report in Crisálida with a solid orange Sign button, and the AI model and source listed below",
+      },
+      {
+        src: crisalida_workbench,
+        alt: "Signed report in Crisálida next to the assistant, with the sources it used listed below",
+      },
     ],
     note: "Product is in Portuguese. Patients shown are fictional.",
     links: [{ label: "crisalida.app", href: "https://crisalida.app" }],
@@ -111,55 +130,95 @@ export const look_projects: Record<LookKey, LookProject> = {
     name: "writequit",
     role: "Developer tool, designed and built solo",
     years: "Live",
-    headline: "Tasks, time and invoices without leaving the keyboard",
-    body: "For freelance developers who would rather be in their editor. Write tasks in markdown, track the hours, send the invoice, and give each client a live board. Everything answers to vim keys. I run my own client work through it.",
+    headline: "Start the clock with\u00a0:track. Bill with\u00a0:invoice.",
+    body: "A task manager, timer and invoicing tool for freelance developers, driven by vim keys. A task is one line that parses itself, like +frontend @client due:friday. The hours you track become a PDF invoice. I run my own client work through it.",
     facts: [
-      { value: "write", label: "tasks in plain markdown" },
-      { value: "quit", label: "the timer when you stop" },
-      { value: "ship", label: "the invoice as a PDF" },
+      {
+        value: "53 MCP tools",
+        label: "so Claude can do what the interface does",
+      },
+      {
+        value: "No account",
+        label: "needed for clients to open their live board",
+      },
+      { value: "MIT licensed", label: "with the source on GitHub" },
     ],
     stack: ["SvelteKit", "Convex", "WorkOS", "jsPDF", "Vercel"],
     shots: [
-      { src: writequit_board, alt: "writequit task board" },
-      { src: writequit_time, alt: "writequit time tracking" },
+      {
+        src: writequit_palette,
+        alt: "writequit reading tags and a due date from one line of text, above its command palette",
+      },
+      {
+        src: writequit_client_board,
+        alt: "Client board in writequit with a running timer, task list and live chat",
+      },
     ],
-    links: [{ label: "writequit.dev", href: "https://writequit.dev" }],
+    links: [
+      { label: "writequit.dev", href: "https://writequit.dev" },
+      {
+        label: "Source on GitHub",
+        href: "https://github.com/FelipeAfonso/writequit",
+      },
+    ],
   },
   pondera: {
     key: "pondera",
     name: "pondera",
     role: "Consumer product, designed and built solo",
     years: "Live",
-    headline: "Paste a listing. Find out if it’s the one.",
-    body: "House hunting ends in thirty open tabs. pondera reads a listing from its URL, pulls out the facts, scores it against what you said matters, and puts the finalists side by side so two people can agree.",
+    headline: "Paste a listing. Then\u00a0go check the damp.",
+    body: "Paste a listing’s URL and AI fills in the price, photos, neighborhood and area, plus pros, cons and things to watch. You visit, and rate the place yourself. Then AI ranks the finalists and explains why one is ahead of another. The decision stays with you.",
     facts: [
-      { value: "Paste", label: "any listing URL" },
-      { value: "Score", label: "it on what matters to you" },
-      { value: "Decide", label: "with the finalists side by side" },
+      { value: "Built for 2", label: "my spouse and me, comparing houses" },
+      { value: "10 checks", label: "for buyers, from wiring to damp" },
+      {
+        value: "Best in gold",
+        label: "marks the winner of each comparison row",
+      },
     ],
     stack: ["Next.js", "React", "Convex", "OpenRouter"],
     shots: [
-      { src: pondera_pontue, alt: "Scoring a home in pondera" },
-      { src: pondera_compare, alt: "Comparing homes in pondera" },
+      {
+        src: pondera_compare,
+        alt: "Four homes side by side in pondera, with the best value in each row marked in gold",
+      },
+      {
+        src: pondera_ranking,
+        alt: "Homes ranked by AI in pondera, each with a short reason in Portuguese",
+      },
     ],
+    note: "Product is in Portuguese.",
     links: [{ label: "pondera.casa", href: "https://pondera.casa" }],
   },
   flora: {
     key: "flora",
     name: "Flora",
-    role: "Santos Lab, developer to tech lead of five",
+    role: "Precision agriculture at Santos Lab",
     years: "2017 to 2022",
     headline: "Farm maps that work where the signal doesn’t",
-    body: "A precision-agriculture platform: drone and satellite layers, field geometry and crop monitoring on the web, with a field app that keeps working offline and syncs when it finds a connection. I joined as a developer and left leading the team.",
+    body: "The pest-monitoring app keeps working on a phone with no connection, then syncs when it finds one. On the web, drone, satellite and field data share one map. I stayed five years, long enough to maintain my own early decisions.",
     facts: [
-      { value: "5", label: "people on the team I led" },
-      { value: "5 years", label: "on one product" },
-      { value: "Offline", label: "first, for people standing in a field" },
+      {
+        value: "100+ farms",
+        label: "thousands of hectares, about 20 agronomists",
+      },
+      { value: "Split view", label: "compares two dates or layers of a field" },
+      {
+        value: "Team of 5",
+        label: "I joined as a developer and left leading it",
+      },
     ],
     stack: ["React", "TypeScript", "Leaflet", "Turf.js", "React Native"],
     shots: [
-      { src: flora_mapa, alt: "Flora field map over satellite imagery" },
-      { src: flora_dashboard, alt: "Flora crop dashboard" },
+      {
+        src: flora_mapa,
+        alt: "Flora map split down the middle, satellite photo on one side and vegetation index on the other",
+      },
+      {
+        src: flora_dashboard,
+        alt: "Flora dashboard with pasture quality and soil carbon charts",
+      },
     ],
   },
   homeoptions: {
@@ -167,12 +226,11 @@ export const look_projects: Record<LookKey, LookProject> = {
     name: "HomeOptions",
     role: "Full-stack engineer, remote for Oakland, CA",
     years: "2022 to 2025",
-    headline: "The CRM a call floor lives in",
-    body: "A CRM wired into the phones, with AI-assisted call handoff, plus a separate Go platform for compliance and debt settlement. I also rebuilt the public portal with server rendering so its funnels could carry real traffic.",
+    headline: "The CRM a call floor lived in",
+    body: "I wired a CRM into Twilio’s call center and added an AI-assisted handoff, so agents had less contract to read before a call. I also built a separate Go and HTMX platform for compliance and debt settlement, and moved the public portal from a React SPA to server-rendered Next.js.",
     facts: [
-      { value: "50k+", label: "leads through the funnels" },
-      { value: "~15", label: "agents in it six hours a day" },
-      { value: "3", label: "systems, from phones to public site" },
+      { value: "6+ hours", label: "a day in the CRM, for about 15 agents" },
+      { value: "50k+ leads", label: "handled by the funnels" },
     ],
     stack: ["SvelteKit", "Twilio", "Go", "HTMX", "Next.js"],
     shots: [{ src: homeoptions_portal, alt: "HomeOptions public portal" }],
@@ -182,11 +240,11 @@ export const look_projects: Record<LookKey, LookProject> = {
     name: "Games, for fun",
     role: "Sprites, music and code by me",
     years: "After hours",
-    headline: "A spider with a job and a sudoku that talks back",
-    body: "Stupid Spooder Game is a small arcade game in Rust and Bevy. Sudokouija is a horror sudoku made in LÖVE for Scream Jam 2025, with no generative AI in it.",
+    headline: "A hungry spider and a sudoku that cheats",
+    body: "Stupid Spooder Game is a small arcade game. Its official instructions include “If you try to eat with your butt you will die.” Sudokouija is a horror sudoku made for Scream Jam 2025, with no generative AI in it. There’s a timer, and sometimes something laughs.",
     facts: [
-      { value: "Rust", label: "and Bevy, for the spider" },
-      { value: "LÖVE", label: "for the haunted sudoku" },
+      { value: "It blinks", label: "and two numbers may have swapped places" },
+      { value: "First game", label: "I ever finished: the spider, in 2024" },
     ],
     stack: ["Rust", "Bevy", "LÖVE", "Lua"],
     shots: [
