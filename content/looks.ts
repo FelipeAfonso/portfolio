@@ -1,25 +1,19 @@
 import type { ImageMetadata } from "astro";
 import niterra_dashboard from "./images/niterra/niterra-dashboard.png";
 import niterra_captable from "./images/niterra/niterra-captable.png";
-import niterra_presentation from "./images/niterra/niterra-presentation.png";
 import crisalida_workbench from "./images/crisalida/crisalida-workbench.png";
 import crisalida_assistant from "./images/crisalida/crisalida-assistant.png";
-import crisalida_signed from "./images/crisalida/crisalida-signed.png";
 import writequit_board from "./images/pitch/writequit-board.webp";
 import writequit_time from "./images/pitch/writequit-time.webp";
-import writequit_invoice from "./images/pitch/writequit-invoice.webp";
 import pondera_pontue from "./images/pitch/pondera-pontue.png";
 import pondera_compare from "./images/pitch/pondera-compare.png";
-import pondera_cole from "./images/pitch/pondera-cole.png";
 import flora_mapa from "./images/Flora-Mapa.png";
 import flora_dashboard from "./images/Flora-Dashboard.png";
 import homeoptions_portal from "./images/HomeOptions.png";
-import liftup_portal from "./images/LiftUpPortal.png";
 import spooder_ingame from "./images/StupidSpiderGameIG.png";
 import sudokouija_board from "./images/SudokouijaBoard.png";
 
-/* Copy shared by the alternative looks under /looks. Each page art-directs the
-   same facts its own way, so a claim only ever needs correcting here. */
+/* Copy for the Course page at /looks/course. */
 
 export type LookKey =
   | "niterra"
@@ -28,7 +22,6 @@ export type LookKey =
   | "pondera"
   | "flora"
   | "homeoptions"
-  | "liftup"
   | "games";
 
 export type LookShot = { src: ImageMetadata; alt: string };
@@ -59,13 +52,7 @@ export const look_person = {
   method:
     "I own the whole thing, including auth, billing and the deploy pipeline. I’m comfortable across stacks, I use AI to ship faster, and I’ve led a team of five.",
   place: "Brazil, working remotely",
-  years: "9 years shipping",
   degree: "M.Sc. Computer Science, UFSCar",
-  facts: [
-    { value: "9 years", label: "shipping software" },
-    { value: "M.Sc.", label: "Computer Science, UFSCar" },
-    { value: "Team of 5", label: "led, at Santos Lab" },
-  ] satisfies LookFact[],
   close: "Have a problem that needs an owner, not a committee?",
   close_note: "Send me the messy version. I’ll come back with where I’d start.",
   email: "mailto:fmunhozafonso@gmail.com",
@@ -96,10 +83,6 @@ export const look_projects: Record<LookKey, LookProject> = {
     shots: [
       { src: niterra_dashboard, alt: "Niterra Ventures portfolio dashboard" },
       { src: niterra_captable, alt: "Cap table view in Niterra Ventures" },
-      {
-        src: niterra_presentation,
-        alt: "Board presentation editor in Niterra Ventures",
-      },
     ],
     note: "Screens from a public demo seeded with fictional data.",
   },
@@ -119,7 +102,6 @@ export const look_projects: Record<LookKey, LookProject> = {
     shots: [
       { src: crisalida_workbench, alt: "Crisálida document workbench" },
       { src: crisalida_assistant, alt: "Crisálida assistant citing sources" },
-      { src: crisalida_signed, alt: "A signed document in Crisálida" },
     ],
     note: "Product is in Portuguese. Patients shown are fictional.",
     links: [{ label: "crisalida.app", href: "https://crisalida.app" }],
@@ -140,7 +122,6 @@ export const look_projects: Record<LookKey, LookProject> = {
     shots: [
       { src: writequit_board, alt: "writequit task board" },
       { src: writequit_time, alt: "writequit time tracking" },
-      { src: writequit_invoice, alt: "writequit invoice" },
     ],
     links: [{ label: "writequit.dev", href: "https://writequit.dev" }],
   },
@@ -160,7 +141,6 @@ export const look_projects: Record<LookKey, LookProject> = {
     shots: [
       { src: pondera_pontue, alt: "Scoring a home in pondera" },
       { src: pondera_compare, alt: "Comparing homes in pondera" },
-      { src: pondera_cole, alt: "Pasting a listing into pondera" },
     ],
     links: [{ label: "pondera.casa", href: "https://pondera.casa" }],
   },
@@ -197,17 +177,6 @@ export const look_projects: Record<LookKey, LookProject> = {
     stack: ["SvelteKit", "Twilio", "Go", "HTMX", "Next.js"],
     shots: [{ src: homeoptions_portal, alt: "HomeOptions public portal" }],
   },
-  liftup: {
-    key: "liftup",
-    name: "Liftup",
-    role: "Public portals and MVP",
-    years: "Seed stage",
-    headline: "Something real to put in front of investors",
-    body: "An MVP built to pitch for seed funding, then every public portal the company had: request forms, landing pages and ad-campaign entry points.",
-    facts: [{ value: "MVP", label: "built to pitch for seed funding" }],
-    stack: [],
-    shots: [{ src: liftup_portal, alt: "Liftup portal" }],
-  },
   games: {
     key: "games",
     name: "Games, for fun",
@@ -236,43 +205,3 @@ export const look_projects: Record<LookKey, LookProject> = {
     ],
   },
 };
-
-export type Look = {
-  slug: string;
-  name: string;
-  source: string;
-  idea: string;
-};
-
-export const looks: Look[] = [
-  {
-    slug: "course",
-    name: "Course",
-    source: "From Flora and the mapping work",
-    idea: "An orienteering map. Projects are controls on the course and scrolling runs it.",
-  },
-  {
-    slug: "town",
-    name: "Town",
-    source: "From the pixel-art games",
-    idea: "A pixel town you can turn. Every building is a project you can walk up to.",
-  },
-  {
-    slug: "seance",
-    name: "Séance",
-    source: "From Sudokouija",
-    idea: "A haunted sudoku. Hand it over and it solves itself into the work.",
-  },
-  {
-    slug: "lead-sheet",
-    name: "Lead sheet",
-    source: "From playing music",
-    idea: "A career as sheet music. It scrolls sideways, and you can turn the sound on.",
-  },
-  {
-    slug: "concreto",
-    name: "Concreto",
-    source: "From São Paulo’s pavements and concrete poetry",
-    idea: "Flat colour, with the words doing the drawing. No illustrations, no effects.",
-  },
-];

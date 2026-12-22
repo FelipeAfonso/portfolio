@@ -14,18 +14,20 @@ const CELL = 20;
 const COLS = WORLD_W / CELL + 1;
 const ROWS = WORLD_H / CELL + 1;
 
+/* The land stays in one quiet green family so the course is the only thing in
+   full colour: the orange of a control flag. */
 const INK = {
-  paper: "#ffffff",
-  open: "#ffc84a",
-  rough_open: "#ffe3a0",
-  slow: "#c3ecb0",
-  walk: "#86d27c",
-  fight: "#2fa35a",
-  water: "#2fb4ea",
-  contour: "#c0692a",
-  black: "#141414",
-  course: "#c4178f",
-  track: "#ff3b1f",
+  paper: "#fafbf8",
+  open: "#e6e9cf",
+  rough_open: "#f0f2e3",
+  slow: "#dfe8dc",
+  walk: "#c1d3c1",
+  fight: "#93b09b",
+  water: "#9dbfcd",
+  contour: "#b3ab97",
+  north: "rgb(90 120 150 / 0.35)",
+  black: "#1c2622",
+  course: "#c93a11",
 };
 
 /* Start, seven controls, finish. Runs south to north like the page runs down. */
@@ -329,26 +331,29 @@ function spline(line: Point[]): Shape {
   return smooth(spline_points(line, 14), false);
 }
 
-/* The line actually run: it bends off the straight leg, as route choices do. */
+/* A leg bends off the straight line, as route choices do. The camera follows
+   this bend; `wobble` adds the rough ground that only the runner feels. */
+function leg_point(leg: number, t: number, wobble: number): Point {
+  const [ax, ay] = COURSE[leg] ?? [0, 0];
+  const [bx, by] = COURSE[leg + 1] ?? [ax, ay];
+  const length = Math.hypot(bx - ax, by - ay) || 1;
+  const bow = (leg % 2 ? -1 : 1) * 74;
+  const off = (Math.sin(Math.PI * t) * (bow + wobble)) / length;
+  return [
+    ax + (bx - ax) * t - (by - ay) * off,
+    ay + (by - ay) * t + (bx - ax) * off,
+  ];
+}
+
+/* The line actually run, with every small swerve in it. */
 const LEG_STEPS = 60;
 function build_track() {
   const wander = make_noise(77);
   const track: Point[] = [];
   for (let i = 0; i < COURSE.length - 1; i++) {
-    const [ax, ay] = COURSE[i] ?? [0, 0];
-    const [bx, by] = COURSE[i + 1] ?? [0, 0];
-    const length = Math.hypot(bx - ax, by - ay);
-    const nx = -(by - ay) / length;
-    const ny = (bx - ax) / length;
-    const bow = (i % 2 ? -1 : 1) * 74;
     for (let s = 0; s < LEG_STEPS; s++) {
       const t = s / LEG_STEPS;
-      const pin = Math.sin(Math.PI * t);
-      const off = pin * bow + pin * (wander(i * 9 + t * 7, 3, 3) - 0.5) * 190;
-      track.push([
-        ax + (bx - ax) * t + nx * off,
-        ay + (by - ay) * t + ny * off,
-      ]);
+      track.push(leg_point(i, t, (wander(i * 9 + t * 7, 3, 3) - 0.5) * 190));
     }
   }
   track.push(COURSE[COURSE.length - 1] ?? [0, 0]);
@@ -380,6 +385,8 @@ export function start_course() {
   let ratio = 1;
   let shown = -1;
   let camera_t = 0;
+  let camera_speed = 0;
+  let last_time = 0;
 
   const headings = COURSE.map((point, i) => {
     const next = COURSE[i + 1];
@@ -412,25 +419,23 @@ export function start_course() {
     const leg = Math.min(COURSE.length - 2, Math.floor(t));
     const part = t - leg;
     const eased = glide(part);
-    const index = (leg + eased) * LEG_STEPS;
-    const low = Math.floor(index);
-    const a = track[low] ?? [0, 0];
-    const b = track[low + 1] ?? a;
+    const [x, y] = leg_point(leg, eased, 0);
     const wide = width >= 900;
     const zoom_out = 1 - Math.sin(Math.PI * part) * 0.16;
-    const hero = clamp(1 - t * 1.6);
+    const hero = glide(clamp(1 - t * 1.6));
     return {
-      x: mix(a[0], b[0], index - low),
-      y: mix(a[1], b[1], index - low),
+      x,
+      y,
       turn: -mix(
         headings[leg] ?? 0,
         headings[leg + 1] ?? 0,
-        glide(clamp((part - 0.62) / 0.38)),
+        glide(clamp((part - 0.4) / 0.6)),
       ),
-      zoom: (wide ? 1.18 : 0.8) * zoom_out,
+      /* On a phone, start closer in so control 1 stays above the headline. */
+      zoom: (wide ? 1.18 : mix(0.8, 1.34, hero)) * zoom_out,
       focus_x: width * (wide ? mix(0.27, 0.53, hero) : mix(0.5, 0.74, hero)),
       focus_y: height * (wide ? mix(0.56, 0.84, hero) : mix(0.42, 0.88, hero)),
-      index,
+      index: (leg + eased) * LEG_STEPS,
     };
   };
 
@@ -504,7 +509,7 @@ export function start_course() {
       }
 
     /* Magnetic north lines, so the turn of the map can be read. */
-    c.strokeStyle = "rgb(20 90 170 / 0.75)";
+    c.strokeStyle = INK.north;
     c.lineWidth = 1;
     c.beginPath();
     for (let x = 0; x <= WORLD_W; x += 300) {
@@ -520,7 +525,7 @@ export function start_course() {
   const RING = 34;
   const draw_course = (c: CanvasRenderingContext2D, turn: number) => {
     c.strokeStyle = INK.course;
-    c.lineWidth = 4;
+    c.lineWidth = 3.5;
     COURSE.forEach(([x, y], i) => {
       const next = COURSE[i + 1];
       if (next) {
@@ -565,7 +570,7 @@ export function start_course() {
       c.fillText(String(i), 58, -40);
       c.restore();
       c.strokeStyle = INK.course;
-      c.lineWidth = 4;
+      c.lineWidth = 3.5;
     });
   };
 
@@ -583,12 +588,12 @@ export function start_course() {
     c.strokeStyle = "#fff";
     c.lineWidth = 11;
     c.stroke(run);
-    c.strokeStyle = INK.track;
+    c.strokeStyle = INK.course;
     c.lineWidth = 6;
     c.stroke(run);
     c.beginPath();
     c.arc(head[0], head[1], 10, 0, 7);
-    c.fillStyle = INK.track;
+    c.fillStyle = INK.course;
     c.fill();
     c.strokeStyle = "#fff";
     c.lineWidth = 4;
@@ -604,11 +609,28 @@ export function start_course() {
     });
   };
 
-  const tick = () => {
+  /* A critically damped spring. Wheel notches arrive as jumps, and this turns
+     them into one glide at the same pace on any refresh rate. */
+  const SPRING = 9;
+  const follow = (aim: number, seconds: number) => {
+    const gap = camera_t - aim;
+    const push = (camera_speed + SPRING * gap) * seconds;
+    const fade = Math.exp(-SPRING * seconds);
+    camera_speed = (camera_speed - SPRING * push) * fade;
+    camera_t = aim + (gap + push) * fade;
+    if (Math.abs(aim - camera_t) < 0.0004 && Math.abs(camera_speed) < 0.004) {
+      camera_t = aim;
+      camera_speed = 0;
+    }
+  };
+
+  const tick = (now: number) => {
     const target = read_scroll();
-    const aim = still.matches ? Math.round(target) : target;
-    camera_t = still.matches ? aim : mix(camera_t, aim, 0.14);
-    if (Math.abs(aim - camera_t) < 0.0004) camera_t = aim;
+    if (still.matches) {
+      camera_t = Math.round(target);
+      camera_speed = 0;
+    } else follow(target, clamp((now - last_time) / 1000, 0, 0.05));
+    last_time = now;
     if (camera_t !== shown) {
       shown = camera_t;
       draw(camera_t);
@@ -631,5 +653,5 @@ export function start_course() {
   resize();
   camera_t = read_scroll();
   void document.fonts.ready.then(() => (shown = -1));
-  tick();
+  requestAnimationFrame(tick);
 }

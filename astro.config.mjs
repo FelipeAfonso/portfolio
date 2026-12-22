@@ -9,7 +9,7 @@ import mdx from "@astrojs/mdx";
 export default defineConfig({
   integrations: [
     alpinejs(),
-    // The alternative looks are drafts to compare, not pages to index.
+    // The new look is a draft until it replaces the homepage.
     sitemap({ filter: (page) => !page.includes("/looks/") }),
     mdx(),
   ],

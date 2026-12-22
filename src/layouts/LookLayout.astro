@@ -1,22 +1,16 @@
 ---
-import LookSwitcher from "../components/looks/LookSwitcher.astro";
-
 interface Props {
   title: string;
   description: string;
   themeColor: string;
-  slug?: string;
 }
 
-const { title, description, themeColor, slug } = Astro.props;
+const { title, description, themeColor } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <script is:inline>
-      document.documentElement.classList.add("js");
-    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
@@ -61,22 +55,9 @@ const { title, description, themeColor, slug } = Astro.props;
       img {
         height: auto;
       }
-      button {
-        font: inherit;
-        color: inherit;
-      }
-      .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
     </style>
   </head>
   <body>
     <slot />
-    {slug && <LookSwitcher slug={slug} />}
   </body>
 </html>

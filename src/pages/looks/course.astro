@@ -21,8 +21,7 @@ const [headline_ask, headline_answer] = look_person.headline;
 <LookLayout
   title="Felipe Afonso — Course"
   description={look_person.intro}
-  themeColor="#ffffff"
-  slug="course"
+  themeColor="#fafbf8"
 >
   <canvas id="course-map" aria-hidden="true"></canvas>
 
@@ -43,8 +42,13 @@ const [headline_ask, headline_answer] = look_person.headline;
 
   <div class="compass" aria-hidden="true">
     <svg id="course-needle" viewBox="-20 -20 40 40">
-      <path d="M0-17 5 0H-5Z" fill="#c4178f"></path>
-      <path d="M0 17 5 0H-5Z" fill="#fff" stroke="#141414" stroke-width="1.4">
+      <path d="M0-17 5 0H-5Z" fill="var(--course)"></path>
+      <path
+        d="M0 17 5 0H-5Z"
+        fill="#fff"
+        stroke="var(--ink)"
+        stroke-width="1.4"
+      >
       </path>
     </svg>
   </div>
@@ -115,7 +119,7 @@ const [headline_ask, headline_answer] = look_person.headline;
             ))}
           </dl>
           <div class="shots">
-            {project.shots.slice(0, 2).map((shot) => (
+            {project.shots.map((shot) => (
               <Image
                 src={shot.src}
                 alt={shot.alt}
@@ -169,20 +173,17 @@ const [headline_ask, headline_answer] = look_person.headline;
 
 <style>
   :global(:root) {
-    --ink: #141414;
+    --ink: #1c2622;
     --paper: #fff;
-    --course: #c4178f;
-    --course-deep: #a30f76;
+    --course: #c93a11;
     --line: 1.5px solid var(--ink);
-    --switch-font: 600 15px/1 "Familjen Grotesk Variable", sans-serif;
-    --switch-border: 1.5px solid #141414;
   }
   :global(html) {
     scroll-behavior: smooth;
     scroll-padding-top: 12vh;
   }
   :global(body) {
-    background: #eaf6e3;
+    background: #dfe8dc;
     color: var(--ink);
     font:
       400 1.0625rem/1.5 "Familjen Grotesk Variable",
@@ -373,7 +374,7 @@ const [headline_ask, headline_answer] = look_person.headline;
     font-weight: 700;
     font-size: 1.25rem;
     letter-spacing: -0.02em;
-    color: var(--course-deep);
+    color: var(--course);
     white-space: nowrap;
   }
   dd {
@@ -401,7 +402,7 @@ const [headline_ask, headline_answer] = look_person.headline;
   }
   .links a,
   .finish li a {
-    color: var(--course-deep);
+    color: var(--course);
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
   }
@@ -452,7 +453,7 @@ const [headline_ask, headline_answer] = look_person.headline;
     z-index: 5;
     left: clamp(12px, 2vw, 28px);
     top: 50%;
-    translate: -140% -50%;
+    translate: calc(-100% - 32px) -50%;
     transition: translate 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
     background: #fff;
     border: var(--line);
@@ -500,7 +501,7 @@ const [headline_ask, headline_answer] = look_person.headline;
   .compass {
     position: fixed;
     z-index: 5;
-    left: 170px;
+    left: clamp(12px, 2vw, 28px);
     bottom: 16px;
     width: 38px;
     height: 38px;
