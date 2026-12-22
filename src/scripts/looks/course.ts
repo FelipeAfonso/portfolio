@@ -31,7 +31,7 @@ const INK = {
 };
 
 /* Start, seven controls, finish. Runs south to north like the page runs down. */
-const COURSE: Point[] = [
+export const COURSE: Point[] = [
   [1380, 4620],
   [1760, 4130],
   [1180, 3700],
@@ -373,9 +373,15 @@ export function start_course() {
   ];
   const needle = document.querySelector<HTMLElement>("#course-needle");
   const nav = document.querySelector<HTMLElement>("#course-nav");
-  const nav_links = [
-    ...document.querySelectorAll<HTMLElement>("#course-nav a"),
+  const list = document.querySelector<HTMLElement>("#course-list");
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>("#course-list a"),
   ];
+  const legs = [...document.querySelectorAll("#course-list line")];
+  const here = document.querySelector<HTMLElement>("#course-here");
+  const here_mark = document.querySelector<HTMLElement>("#course-here-mark");
+  const back = document.querySelector<HTMLAnchorElement>("#course-back");
+  const next = document.querySelector<HTMLAnchorElement>("#course-next");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   const terrain = build_terrain();
@@ -401,8 +407,9 @@ export function start_course() {
       const box = stations[i]?.getBoundingClientRect();
       if (!box) continue;
       /* Hold still while a sheet is being read, run between sheets. */
-      const top = box.top + Math.min(box.height * 0.2, 120);
-      const bottom = box.bottom - Math.min(box.height * 0.2, 120);
+      const edge = Math.min(box.height * 0.2, width >= 900 ? 120 : 70);
+      const top = box.top + edge;
+      const bottom = box.bottom - edge;
       if (middle < top) {
         if (i === 0) return 0;
         return (
@@ -434,13 +441,14 @@ export function start_course() {
       /* On a phone, start closer in so control 1 stays above the headline. */
       zoom: (wide ? 1.18 : mix(0.8, 1.34, hero)) * zoom_out,
       focus_x: width * (wide ? mix(0.27, 0.53, hero) : mix(0.5, 0.74, hero)),
-      focus_y: height * (wide ? mix(0.56, 0.84, hero) : mix(0.42, 0.88, hero)),
+      focus_y: height * (wide ? mix(0.56, 0.84, hero) : mix(0.3, 0.88, hero)),
       index: (leg + eased) * LEG_STEPS,
     };
   };
 
-  const draw = (t: number) => {
-    const cam = camera_at(t);
+  type Camera = ReturnType<typeof camera_at>;
+
+  const draw = (cam: Camera) => {
     const c = context;
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
     c.fillStyle = INK.paper;
@@ -600,14 +608,35 @@ export function start_course() {
     c.stroke();
   };
 
+  let marked = -1;
   const mark_nav = (t: number) => {
     const current = Math.round(t);
-    nav?.toggleAttribute("data-on", t > 0.55);
-    nav_links.forEach((link, i) => {
-      if (i + 1 === current) link.setAttribute("aria-current", "true");
+    if (current === marked) return;
+    marked = current;
+    nav?.toggleAttribute("data-on", current > 0);
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
     });
+    legs.forEach((leg, i) => leg.toggleAttribute("data-run", i < current));
+    const link = links[current];
+    const name = link?.querySelector("span")?.textContent ?? "";
+    if (here) here.textContent = current === 0 ? "The course" : name;
+    here_mark?.replaceChildren(
+      ...(link?.querySelector("b")?.cloneNode(true).childNodes ?? []),
+    );
+    const point_to = (arrow: HTMLAnchorElement | null, stop: number) => {
+      const href = links[stop]?.getAttribute("href");
+      if (href) arrow?.setAttribute("href", href);
+      else arrow?.removeAttribute("href");
+      if (arrow) arrow.hidden = false;
+    };
+    point_to(back, current - 1);
+    point_to(next, current + 1);
   };
+  list?.addEventListener("click", () => {
+    if (list.matches(":popover-open")) list.hidePopover();
+  });
 
   /* A critically damped spring. Wheel notches arrive as jumps, and this turns
      them into one glide at the same pace on any refresh rate. */
@@ -624,19 +653,68 @@ export function start_course() {
     }
   };
 
+  /* A jump to another stop. One leg away is run along the course; anything
+     further lifts off and flies straight there. */
+  type Jump = {
+    from: Camera;
+    from_t: number;
+    began: number;
+    seconds: number;
+    legs: number;
+    flies: boolean;
+  };
+  let jump: Jump | undefined;
+  let camera = camera_at(0);
+  let last_target = 0;
+
+  const travel = (going: Jump, target: number, now: number) => {
+    const part = clamp((now - going.began) / 1000 / going.seconds);
+    const eased = glide(part);
+    camera_t = mix(going.from_t, target, eased);
+    camera_speed = 0;
+    if (part === 1) jump = undefined;
+    const end = camera_at(going.flies ? target : camera_t);
+    if (!going.flies) return end;
+    const { from } = going;
+    const lift = Math.sin(Math.PI * eased) * Math.min(0.5, going.legs * 0.16);
+    return {
+      x: mix(from.x, end.x, eased),
+      y: mix(from.y, end.y, eased),
+      turn: mix(from.turn, end.turn, eased),
+      zoom: mix(from.zoom, end.zoom, eased) * (1 - lift),
+      focus_x: mix(from.focus_x, end.focus_x, eased),
+      focus_y: mix(from.focus_y, end.focus_y, eased),
+      index: mix(from.index, end.index, eased),
+    };
+  };
+
   const tick = (now: number) => {
     const target = read_scroll();
+    const seconds = clamp((now - last_time) / 1000, 0, 0.05);
+    last_time = now;
     if (still.matches) {
+      jump = undefined;
       camera_t = Math.round(target);
       camera_speed = 0;
-    } else follow(target, clamp((now - last_time) / 1000, 0, 0.05));
-    last_time = now;
-    if (camera_t !== shown) {
+    } else if (Math.abs(target - last_target) > 0.5) {
+      const distance = Math.abs(target - camera_t);
+      jump = {
+        from: camera,
+        from_t: camera_t,
+        began: now,
+        seconds: Math.min(1.5, 0.9 + distance * 0.1),
+        legs: distance,
+        flies: distance > 1.2 || jump !== undefined,
+      };
+    } else if (!jump) follow(target, seconds);
+    last_target = target;
+
+    if (jump || camera_t !== shown) {
+      camera = jump ? travel(jump, target, now) : camera_at(camera_t);
       shown = camera_t;
-      draw(camera_t);
-      if (needle)
-        needle.style.rotate = `${(camera_at(camera_t).turn * 180) / Math.PI}deg`;
-      mark_nav(camera_t);
+      draw(camera);
+      if (needle) needle.style.rotate = `${(camera.turn * 180) / Math.PI}deg`;
+      mark_nav(target);
     }
     requestAnimationFrame(tick);
   };
@@ -651,7 +729,8 @@ export function start_course() {
   };
   addEventListener("resize", resize);
   resize();
-  camera_t = read_scroll();
+  camera_t = last_target = read_scroll();
+  camera = camera_at(camera_t);
   void document.fonts.ready.then(() => (shown = -1));
   requestAnimationFrame(tick);
 }

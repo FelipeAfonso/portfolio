@@ -2,6 +2,7 @@
 import "@fontsource-variable/familjen-grotesk/index.css";
 import LookLayout from "../../layouts/LookLayout.astro";
 import { look_person, look_projects } from "../../../content/looks";
+import { COURSE } from "../../scripts/looks/course";
 import { Image } from "astro:assets";
 
 const { niterra, crisalida, writequit, pondera, flora, homeoptions, games } =
@@ -15,6 +16,18 @@ const controls = [
   homeoptions,
   games,
 ];
+/* The map's own positions, turned half round and squeezed to a 0 to 1 width. */
+const course_x = COURSE.map(([x]) => x);
+const east = Math.max(...course_x);
+const west = Math.min(...course_x);
+const stops = [
+  { id: "start", name: "Start" },
+  ...controls.map(({ key, name }) => ({ id: key, name })),
+  { id: "finish", name: "Finish" },
+].map((stop, i) => ({
+  ...stop,
+  x: Number(((east - (course_x[i] ?? east)) / (east - west)).toFixed(3)),
+}));
 const [headline_ask, headline_answer] = look_person.headline;
 ---
 
@@ -25,19 +38,71 @@ const [headline_ask, headline_answer] = look_person.headline;
 >
   <canvas id="course-map" aria-hidden="true"></canvas>
 
-  <nav id="course-nav" aria-label="Projects">
-    <ol>
+  <nav id="course-nav" aria-label="Course">
+    <ol id="course-list" popover>
+      <li class="legs" aria-hidden="true" style={`--stops:${stops.length}`}>
+        <svg viewBox={`0 0 1 ${stops.length}`} preserveAspectRatio="none">
+          {
+            stops
+              .slice(1)
+              .map((stop, i) => (
+                <line
+                  x1={stops[i]?.x}
+                  y1={i + 0.5}
+                  x2={stop.x}
+                  y2={i + 1.5}
+                  vector-effect="non-scaling-stroke"
+                />
+              ))
+          }
+        </svg>
+      </li>
       {
-        controls.map((project, i) => (
+        stops.map((stop, i) => (
           <li>
-            <a href={`#${project.key}`}>
-              <b>{i + 1}</b>
-              <span>{project.name}</span>
+            <a href={`#${stop.id}`} style={`--x:${stop.x}`}>
+              <b>
+                {i === 0 && (
+                  <svg viewBox="-12 -12 24 24" aria-hidden="true">
+                    <path d="M0-9 9 7H-9Z" />
+                  </svg>
+                )}
+                {i > 0 && i < stops.length - 1 && i}
+                {i === stops.length - 1 && (
+                  <svg viewBox="-12 -12 24 24" aria-hidden="true">
+                    <circle r="6" />
+                  </svg>
+                )}
+              </b>
+              <span>{stop.name}</span>
             </a>
           </li>
         ))
       }
     </ol>
+    <div class="bar">
+      <button type="button" popovertarget="course-list">
+        <b id="course-here-mark">
+          <svg viewBox="-12 -12 24 24" aria-hidden="true">
+            <path d="M0-9 9 7H-9Z"></path>
+          </svg>
+        </b>
+        <span id="course-here">The course</span>
+        <svg class="open" viewBox="-12 -12 24 24" aria-hidden="true">
+          <path d="M-6 3 0-3 6 3"></path>
+        </svg>
+      </button>
+      <a id="course-back" aria-label="Previous stop" hidden>
+        <svg viewBox="-12 -12 24 24" aria-hidden="true">
+          <path d="M0 8V-7M-6-1 0-7 6-1"></path>
+        </svg>
+      </a>
+      <a id="course-next" aria-label="Next stop" hidden>
+        <svg viewBox="-12 -12 24 24" aria-hidden="true">
+          <path d="M0-8V7M-6 1 0 7 6 1"></path>
+        </svg>
+      </a>
+    </div>
   </nav>
 
   <div class="compass" aria-hidden="true">
@@ -54,7 +119,7 @@ const [headline_ask, headline_answer] = look_person.headline;
   </div>
 
   <main>
-    <header class="start" data-station>
+    <header class="start" id="start" data-station>
       <div class="title-block">
         <p class="name">{look_person.name}</p>
         <h1>
@@ -179,7 +244,6 @@ const [headline_ask, headline_answer] = look_person.headline;
     --line: 1.5px solid var(--ink);
   }
   :global(html) {
-    scroll-behavior: smooth;
     scroll-padding-top: 12vh;
   }
   :global(body) {
@@ -448,54 +512,115 @@ const [headline_ask, headline_answer] = look_person.headline;
     font-size: 0.9375rem;
   }
 
+  /* The course as a diagram: each stop sits where it does on the map, turned
+     so the start is at the top like the page. */
   #course-nav {
+    --row: 40px;
+    --mark: 26px;
+    --spread: 40px;
+    --inset: 9px;
     position: fixed;
     z-index: 5;
     left: clamp(12px, 2vw, 28px);
     top: 50%;
     translate: calc(-100% - 32px) -50%;
     transition: translate 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
-    background: #fff;
-    border: var(--line);
   }
   #course-nav:is([data-on], :focus-within) {
     translate: 0 -50%;
   }
-  #course-nav a {
+  #course-list {
+    display: block;
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin: 0;
+    padding: 6px 0;
+    overflow: hidden;
+    color: inherit;
+    background: var(--paper);
+    border: var(--line);
+  }
+  .legs {
+    position: absolute;
+    top: 6px;
+    height: calc(var(--row) * var(--stops));
+    left: calc(var(--inset) + var(--mark) / 2);
+    width: var(--spread);
+  }
+  .legs svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .legs line {
+    stroke: var(--course);
+    stroke-width: 1.5;
+    opacity: 0.4;
+  }
+  .legs line:global([data-run]) {
+    stroke-width: 3.5;
+    opacity: 1;
+  }
+  #course-list a {
+    position: relative;
     display: flex;
     align-items: center;
-    height: 40px;
+    height: var(--row);
+    padding-left: calc(var(--inset) * 2 + var(--mark) + var(--spread));
     text-decoration: none;
     font-weight: 600;
   }
-  #course-nav li + li {
-    border-top: 1px solid var(--ink);
+  #course-list a:focus-visible {
+    outline-offset: -3px;
   }
   #course-nav b {
-    width: 40px;
-    text-align: center;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--mark);
+    height: var(--mark);
+    border: 2px solid var(--course);
+    border-radius: 50%;
+    background: var(--paper);
     color: var(--course);
+    font-size: 0.875rem;
+    line-height: 1;
   }
-  #course-nav span {
+  #course-list b {
+    position: absolute;
+    left: calc(var(--inset) + var(--x) * var(--spread));
+  }
+  #course-nav svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  #course-nav b svg {
+    width: 20px;
+  }
+  #course-list span {
     max-width: 0;
     overflow: hidden;
     white-space: nowrap;
     transition: max-width 0.35s ease-out;
   }
-  #course-nav:hover span,
-  #course-nav:focus-within span {
-    max-width: 180px;
-  }
-  #course-nav span::after {
+  #course-list span::after {
     content: "";
-    padding-right: 14px;
+    padding-right: 18px;
   }
-  #course-nav a[aria-current] {
+  #course-nav:is(:hover, :focus-within) #course-list span {
+    max-width: 190px;
+  }
+  #course-list a:hover span {
+    color: var(--course);
+  }
+  #course-list a[aria-current] b {
     background: var(--course);
     color: #fff;
   }
-  #course-nav a[aria-current] b {
-    color: #fff;
+  .bar {
+    display: none;
   }
 
   .compass {
@@ -511,6 +636,10 @@ const [headline_ask, headline_answer] = look_person.headline;
   }
 
   @media (max-width: 899px) {
+    /* Land with the control in view above its sheet. */
+    :global(html) {
+      scroll-padding-top: 40vh;
+    }
     .compass {
       display: none;
     }
@@ -550,19 +679,121 @@ const [headline_ask, headline_answer] = look_person.headline;
       border-top: 1px solid var(--ink);
       padding-left: 24px;
     }
-    #course-nav {
+    /* Within thumb reach, and the list opens upwards from it. */
+    #course-nav,
+    #course-nav:is([data-on], :focus-within) {
+      --row: 48px;
+      --mark: 30px;
+      --spread: 84px;
+      --inset: 16px;
+      left: 14px;
+      right: 14px;
+      top: auto;
+      bottom: 14px;
+      translate: none;
+      transition: none;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-auto-columns: 56px;
+      grid-auto-flow: column;
+      height: 56px;
+      background: var(--paper);
+      border: var(--line);
+    }
+    .bar button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 0 14px 0 12px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+    }
+    .bar button span {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .bar .open {
+      width: 22px;
+      transition: rotate 0.25s;
+    }
+    #course-nav:has(:popover-open) .open {
+      rotate: 180deg;
+    }
+    .bar a {
+      display: grid;
+      place-items: center;
+      border-left: 1px solid var(--ink);
+    }
+    .bar a[hidden] {
       display: none;
     }
+    .bar a:not([href]) {
+      color: rgb(28 38 34 / 0.3);
+    }
+    .bar a svg {
+      width: 24px;
+    }
+    .bar :is(a, button):active {
+      background: #dfe8dc;
+    }
+    .bar button:focus-visible {
+      outline: 3px solid var(--course);
+      outline-offset: 2px;
+    }
+    #course-list {
+      display: none;
+      position: fixed;
+      inset: auto 14px 80px;
+      max-height: calc(100vh - 94px);
+      max-height: calc(100dvh - 94px);
+      overflow: auto;
+      opacity: 0;
+      translate: 0 16px;
+      transition:
+        opacity 0.2s,
+        translate 0.25s cubic-bezier(0.2, 0.9, 0.2, 1),
+        display 0.25s allow-discrete,
+        overlay 0.25s allow-discrete;
+    }
+    #course-list:popover-open {
+      display: block;
+      opacity: 1;
+      translate: none;
+    }
+    @starting-style {
+      #course-list:popover-open {
+        opacity: 0;
+        translate: 0 16px;
+      }
+    }
+    #course-list::backdrop {
+      background: rgb(28 38 34 / 0.3);
+    }
+    #course-list span,
+    #course-nav:is(:hover, :focus-within) #course-list span {
+      max-width: none;
+    }
+    #course-list a {
+      font-size: 1.125rem;
+    }
     .finish {
-      margin-bottom: 90px;
+      margin-bottom: 110px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(html) {
-      scroll-behavior: auto;
-    }
     #course-nav,
-    #course-nav span {
+    #course-nav .open,
+    #course-list,
+    #course-list span {
       transition: none;
     }
   }
