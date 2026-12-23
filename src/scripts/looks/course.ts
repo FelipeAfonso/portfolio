@@ -43,6 +43,10 @@ export const COURSE: Point[] = [
   [1420, 760],
 ];
 
+/* A hollow dug beside control 6, so pondera always has its pond. */
+const POND: Point = [1030, 1730];
+const POND_REACH = 120;
+
 function make_random(seed: number) {
   let state = seed;
   return () => {
@@ -192,7 +196,8 @@ function build_terrain() {
   const height = make_field((x, y) => {
     const base = hills(x / 520, y / 520, 5);
     const ridge = 1 - Math.abs(hills(x / 900 + 40, y / 900 + 12, 3) * 2 - 1);
-    return base * 0.75 + ridge * 0.25;
+    const from_pond = Math.hypot(x - POND[0], y - POND[1]) / POND_REACH;
+    return base * 0.75 + ridge * 0.25 - 0.3 * Math.exp(-(from_pond ** 2));
   });
   const growth = make_field((x, y) => cover(x / 330, y / 330, 4));
   const clearing = make_field((x, y) => cover(x / 420 + 60, y / 420 + 31, 3));

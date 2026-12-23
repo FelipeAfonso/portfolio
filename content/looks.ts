@@ -6,7 +6,6 @@ import crisalida_workbench from "./images/crisalida/crisalida-workbench.png";
 import writequit_palette from "./images/pitch/writequit-palette.webp";
 import writequit_invoice from "./images/pitch/writequit-invoice.webp";
 import pondera_compare from "./images/pitch/pondera-compare.png";
-import pondera_ranking from "./images/pitch/pondera-decida-wide.png";
 import flora_mapa from "./images/Flora-Mapa.png";
 import flora_dashboard from "./images/Flora-Dashboard.png";
 import homeoptions_portal from "./images/HomeOptions.png";
@@ -172,16 +171,12 @@ export const look_projects: Record<LookKey, LookProject> = {
     role: "Consumer product, designed and built solo",
     years: "Live",
     headline: "Paste a listing. Then\u00a0go check the damp.",
-    body: "Paste a listing’s URL and AI fills in the price, photos, neighborhood and area, plus pros, cons and things to watch. You visit, and score the place yourself. A table puts the homes side by side, and when you’re down to finalists, AI ranks them. The decision stays with you.",
+    body: "Paste a listing’s URL and AI fills in the price, photos, neighborhood and area. You visit, and score the place yourself. A table puts the homes side by side, and when you’re down to finalists, AI ranks them.",
     facts: [
       { value: "10 checks", label: "to score on a visit, from wiring to damp" },
       {
         value: "Best in gold",
         label: "marks the winner of each comparison row",
-      },
-      {
-        value: "AI ranking",
-        label: "that explains why one home beats another",
       },
     ],
     stack: ["Next.js", "React", "Convex", "OpenRouter"],
@@ -189,10 +184,6 @@ export const look_projects: Record<LookKey, LookProject> = {
       {
         src: pondera_compare,
         alt: "Four homes side by side in pondera, with the best value in each row marked in gold",
-      },
-      {
-        src: pondera_ranking,
-        alt: "Homes ranked by AI in pondera, each with a short reason in Portuguese",
       },
     ],
     note: "Product is in Portuguese.",
