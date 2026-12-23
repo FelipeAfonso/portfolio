@@ -639,7 +639,8 @@ export function start_course() {
   });
 
   /* A critically damped spring. Wheel notches arrive as jumps, and this turns
-     them into one glide at the same pace on any refresh rate. */
+     them into one glide at the same pace on any refresh rate from 20 fps up.
+     A longer stall is cut short in tick, so the map resumes without a jolt. */
   const SPRING = 9;
   const follow = (aim: number, seconds: number) => {
     const gap = camera_t - aim;

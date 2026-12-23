@@ -4,7 +4,7 @@ import niterra_captable from "./images/niterra/niterra-captable.png";
 import crisalida_draft from "./images/crisalida/crisalida-draft.png";
 import crisalida_workbench from "./images/crisalida/crisalida-workbench.png";
 import writequit_palette from "./images/pitch/writequit-palette.webp";
-import writequit_client_board from "./images/pitch/writequit-client-board.webp";
+import writequit_invoice from "./images/pitch/writequit-invoice.webp";
 import pondera_compare from "./images/pitch/pondera-compare.png";
 import pondera_ranking from "./images/pitch/pondera-decida-wide.png";
 import flora_mapa from "./images/Flora-Mapa.png";
@@ -28,7 +28,7 @@ export type LookShot = { src: ImageMetadata; alt: string };
 
 export type LookLink = { label: string; href: string };
 
-export type LookFact = { value: string; label: string };
+export type LookFact = { value: string; label: string; href?: string };
 
 export type LookProject = {
   key: LookKey;
@@ -48,7 +48,7 @@ export const look_person = {
   name: "Felipe Afonso",
   headline: ["Hand me a problem.", "I’ll hand back a working product."],
   intro:
-    "Projects usually stall between design, code and deploy. I own all three, so there’s nobody to wait for. I’ve been shipping software for about nine years, and I’ve also led a team of five.",
+    "Projects usually stall between design, code and deploy. I own all three, so there’s nobody to wait for. I’ve been shipping software for about nine years.",
   method:
     "I own the auth, the billing and the deploy pipeline too. I work in SvelteKit, React, Next.js, Go and Rust, and I use AI to ship faster.",
   place: "Brazil, working remotely",
@@ -74,13 +74,16 @@ export const look_projects: Record<LookKey, LookProject> = {
     role: "Internal platform, built solo at Venture Lab",
     years: "2025 to now",
     headline: "I moved a venture fund out of eight spreadsheets",
-    body: "The fund ran on spreadsheets and a CRM workflow. Now portfolio companies, quarterly financials, cap tables, exit models and the deal funnel share one system. The deck builder reads the same numbers and exports a quarterly deck in seconds. The principal still finishes it by hand.",
+    body: "The fund ran on spreadsheets and a CRM workflow. Now the portfolio, quarterly financials, cap tables, exit models and deal funnel share one system, wired by API and webhook to the tools they already use. The quarterly deck builds from the same numbers and exports to PowerPoint, so the principal can adjust every slide until it looks exactly how he wants.",
     facts: [
-      { value: "120h → ~1 day", label: "to finish a quarterly deck" },
+      {
+        value: "120h → 4h",
+        label: "for the quarterly deck, now one afternoon",
+      },
       { value: "40+ people", label: "use it, at least ten for 2+ hours a day" },
       {
-        value: "3 systems",
-        label: "wired in: Affinity, PitchBook and Webflow",
+        value: "One hub",
+        label: "for Affinity, PitchBook and the fund’s website",
       },
     ],
     stack: ["SvelteKit", "Bun", "Drizzle", "Turso", "LayerChart", "TipTap"],
@@ -99,17 +102,17 @@ export const look_projects: Record<LookKey, LookProject> = {
   crisalida: {
     key: "crisalida",
     name: "Crisálida",
-    role: "AI-first product, built solo, pre-launch",
+    role: "AI-first product, built solo, invite-only beta",
     years: "Building now",
-    headline: "The assistant drafts. The professional signs.",
-    body: "Brazil’s independent psychologists, speech therapists, physiotherapists and nutritionists end the day with their notes still unwritten. Crisálida drafts them from the patient’s record, and asks before it books or changes an appointment. Nothing it writes is official. A document counts once the professional signs it, and then nobody can edit it.",
+    headline: "Built for my wife, who had reports to write",
+    body: "My wife is an occupational therapist, and each report took her hours. Crisálida drafts it from the patient’s record, in her voice and on her own templates. Then she reviews it and signs. It’s also built for psychologists, speech therapists, physiotherapists and nutritionists, and nothing it writes is official until the professional signs.",
     facts: [
-      { value: "Only “Sign”", label: "gets a loud button in the interface" },
+      { value: "5 minutes", label: "for a report that took her 2 to 3 hours" },
+      { value: "6+ months", label: "of real use by my wife, its first user" },
       {
-        value: "Model logged",
-        label: "with its sources, on every AI document",
+        value: "Up to 10",
+        label: "patients’ reports drafted from one instruction",
       },
-      { value: "83 E2E tests", label: "and it hasn’t launched yet" },
     ],
     stack: ["SvelteKit", "Vercel AI SDK", "OpenRouter", "TipTap", "Turso"],
     shots: [
@@ -130,18 +133,19 @@ export const look_projects: Record<LookKey, LookProject> = {
     name: "writequit",
     role: "Developer tool, designed and built solo",
     years: "Live",
-    headline: "Start the clock with\u00a0:track. Bill with\u00a0:invoice.",
-    body: "A task manager, timer and invoicing tool for freelance developers, driven by vim keys. A task is one line that parses itself, like +frontend @client due:friday. The hours you track become a PDF invoice. I run my own client work through it.",
+    headline: "I built it to kill the invoice chore",
+    body: "Every invoice and work report used to waste a lot of my time, so I built a task manager that also runs the clock. The hours I track become the report and the PDF invoice. I’ve used it since the first version, and my hands never leave the keyboard. Vim keys move around and :commands do the rest.",
     facts: [
+      { value: "15+ invoices", label: "of my own handled since I built it" },
       {
-        value: "53 MCP tools",
-        label: "so Claude can do what the interface does",
+        value: "Ask Claude",
+        label: "or any MCP agent to log hours and invoice",
       },
       {
-        value: "No account",
-        label: "needed for clients to open their live board",
+        value: "Open source",
+        label: "under MIT, so go read the code on GitHub",
+        href: "https://github.com/FelipeAfonso/writequit",
       },
-      { value: "MIT licensed", label: "with the source on GitHub" },
     ],
     stack: ["SvelteKit", "Convex", "WorkOS", "jsPDF", "Vercel"],
     shots: [
@@ -150,8 +154,8 @@ export const look_projects: Record<LookKey, LookProject> = {
         alt: "writequit reading tags and a due date from one line of text, above its command palette",
       },
       {
-        src: writequit_client_board,
-        alt: "Client board in writequit with a running timer, task list and live chat",
+        src: writequit_invoice,
+        alt: "Invoices in writequit, each with a PDF download, above a status bar with the timer running",
       },
     ],
     links: [
@@ -168,13 +172,16 @@ export const look_projects: Record<LookKey, LookProject> = {
     role: "Consumer product, designed and built solo",
     years: "Live",
     headline: "Paste a listing. Then\u00a0go check the damp.",
-    body: "Paste a listing’s URL and AI fills in the price, photos, neighborhood and area, plus pros, cons and things to watch. You visit, and rate the place yourself. Then AI ranks the finalists and explains why one is ahead of another. The decision stays with you.",
+    body: "Paste a listing’s URL and AI fills in the price, photos, neighborhood and area, plus pros, cons and things to watch. You visit, and score the place yourself. A table puts the homes side by side, and when you’re down to finalists, AI ranks them. The decision stays with you.",
     facts: [
-      { value: "Built for 2", label: "my spouse and me, comparing houses" },
-      { value: "10 checks", label: "for buyers, from wiring to damp" },
+      { value: "10 checks", label: "to score on a visit, from wiring to damp" },
       {
         value: "Best in gold",
         label: "marks the winner of each comparison row",
+      },
+      {
+        value: "AI ranking",
+        label: "that explains why one home beats another",
       },
     ],
     stack: ["Next.js", "React", "Convex", "OpenRouter"],

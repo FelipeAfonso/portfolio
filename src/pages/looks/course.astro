@@ -178,7 +178,15 @@ const [headline_ask, headline_answer] = look_person.headline;
           <dl data-count={project.facts.length}>
             {project.facts.map((fact) => (
               <div>
-                <dt>{fact.value}</dt>
+                <dt>
+                  {fact.href ? (
+                    <a href={fact.href} target="_blank" rel="noopener">
+                      {fact.value}
+                    </a>
+                  ) : (
+                    fact.value
+                  )}
+                </dt>
                 <dd>{fact.label}</dd>
               </div>
             ))}
@@ -430,7 +438,8 @@ const [headline_ask, headline_answer] = look_person.headline;
     grid-template-columns: repeat(2, 1fr);
   }
   dl div {
-    padding: 14px 16px 16px 24px;
+    position: relative;
+    padding: 14px 10px 16px 24px;
   }
   dl div + div {
     border-left: 1px solid var(--ink);
@@ -442,6 +451,24 @@ const [headline_ask, headline_answer] = look_person.headline;
     letter-spacing: -0.02em;
     color: var(--course);
     white-space: nowrap;
+  }
+  /* A linked highlight is clickable across its whole cell. */
+  dt a {
+    color: inherit;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  dt a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  dt a:focus-visible {
+    outline: none;
+  }
+  dt a:focus-visible::after {
+    outline: 3px solid var(--course);
+    outline-offset: -5px;
   }
   dd {
     font-size: 0.9375rem;
