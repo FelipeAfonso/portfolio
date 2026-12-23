@@ -1,163 +1,239 @@
-import Flora1 from "./images/Flora-Mapa.png";
-import Flora2 from "./images/Flora-Home.png";
-import Flora3 from "./images/Flora-MapaF.png";
-import Flora4 from "./images/Flora-Form.png";
-import Flora5 from "./images/Flora-Dashboard.png";
-import FloraApp1 from "./images/FloraApp-Home.png";
-import FloraApp2 from "./images/FloraApp-ZoomedIn.png";
-import FloraApp3 from "./images/FloraApp-ListView.png";
-import FloraApp4 from "./images/FloraApp-SelectedFarm.png";
-import FloraApp5 from "./images/FloraApp-NewMonitoring.png";
-import Alura1 from "./images/AluraC-Community.png";
-import Alura2 from "./images/AluraC-Editor.png";
-import Alura3 from "./images/AluraCMobile-Community.png";
-import Alura4 from "./images/AluraCMobile-Editor.png";
-import HTMXGleam from "./images/HTMX_Gleam.png";
-import HomeOptions from "./images/HomeOptions.png";
-import HomeOptionsBlog from "./images/HomeOptionsBlog.png";
-import Liftup from "./images/LiftUpPortal.png";
-import LiftupCustomer from "./images/LiftUpPortalCustomer.png";
-import StupidSpiderGameIG from "./images/StupidSpiderGameIG.png";
-import StupidSpiderGameTitle from "./images/StupidSpiderGameTitle.png";
-import SudokouijaTitle from "./images/SudokouijaTitle.png";
-import SudokouijaBoard from "./images/SudokouijaBoard.png";
-import GoHTMX from "./images/go-htmx.webp";
-import niDash from "./images/niterra/niterra-dashboard.png";
-import niCompanies from "./images/niterra/niterra-companies.png";
-import niCompany from "./images/niterra/niterra-company.png";
-import niValuation from "./images/niterra/niterra-valuation.png";
-import niCaptable from "./images/niterra/niterra-captable.png";
-import niFunnel from "./images/niterra/niterra-funnel.png";
-import niExpend from "./images/niterra/niterra-expenditures.png";
-import niReports from "./images/niterra/niterra-reports.png";
-import wqBoard from "./images/pitch/writequit-board.webp";
-import wqTime from "./images/pitch/writequit-time.webp";
-import wqInvoice from "./images/pitch/writequit-invoice.webp";
-import wqBoardAdmin from "./images/pitch/writequit-board-admin.webp";
-import wqClient from "./images/pitch/writequit-client-board.webp";
-import poCole from "./images/pitch/pondera-cole.png";
-import poPontue from "./images/pitch/pondera-pontue.png";
-import poCompare from "./images/pitch/pondera-compare.png";
-import poDecida from "./images/pitch/pondera-decida.png";
-
 import type { ImageMetadata } from "astro";
+import type { Link } from "./profile";
+import niterra_presentation from "./images/niterra/niterra-presentation.png";
+import niterra_captable from "./images/niterra/niterra-captable.png";
+import crisalida_draft from "./images/crisalida/crisalida-draft.png";
+import crisalida_workbench from "./images/crisalida/crisalida-workbench.png";
+import writequit_palette from "./images/pitch/writequit-palette.webp";
+import writequit_invoice from "./images/pitch/writequit-invoice.webp";
+import turnaround_stage from "./images/turnaround/turnaround-stage.jpg";
+import turnaround_editor from "./images/turnaround/turnaround-editor.jpg";
+import flora_mapa from "./images/Flora-Mapa.png";
+import flora_dashboard from "./images/Flora-Dashboard.png";
+import homeoptions_portal from "./images/HomeOptions.png";
+import spooder_ingame from "./images/StupidSpiderGameIG.png";
+import sudokouija_board from "./images/SudokouijaBoard.png";
+
+export type Shot = { src: ImageMetadata; alt: string };
+
+export type Fact = { value: string; label: string; href?: string };
 
 export type Project = {
-  title: string;
-  description: string;
-  link?: string;
-  workedWith?: string[];
-  images?: ImageMetadata[];
+  key: string;
+  name: string;
+  role: string;
+  years: string;
+  headline: string;
+  body: string;
+  facts: Fact[];
+  stack: string[];
+  shots: Shot[];
+  note?: string;
+  links?: Link[];
 };
 
-export const projects: Record<string, Project> = {
-  niterra: {
-    title: "Niterra Ventures",
-    description:
-      "Niterra Ventures is the internal system of record I built for the venture arm of Niterra Group, covering the whole investment lifecycle: portfolio companies and their quarterly financials, editable cap tables, scenario-based exit models, a deal funnel, expense & contract tracking, board-deck generation, and P&L / balance-sheet reporting — fed by live integrations (Affinity CRM, PitchBook, Webflow) and mapped Excel imports. It replaced a CRM and eight spreadsheets with one platform (8 → 1) and became the daily system of record for 40+ people across the firm. Screens are from a public demo seeded with fictional data — no real portfolio data shown.",
-    images: [
-      niDash,
-      niCompanies,
-      niCompany,
-      niValuation,
-      niCaptable,
-      niFunnel,
-      niExpend,
-      niReports,
+/* In course order. The homepage walks through these and the résumé lists them,
+   so the two always match. */
+export const projects: Project[] = [
+  {
+    key: "niterra",
+    name: "Niterra Ventures",
+    role: "Internal platform, built solo at Venture Lab",
+    years: "2025 to now",
+    headline: "I moved a venture fund out of eight spreadsheets",
+    body: "The fund ran on spreadsheets and a CRM workflow. Now the portfolio, quarterly financials, cap tables, exit models and deal funnel share one system, wired by API and webhook to the tools they already use. The quarterly deck builds from the same numbers and exports to PowerPoint, so the principal can adjust every slide until it looks exactly how he wants.",
+    facts: [
+      {
+        value: "120h → 4h",
+        label: "for the quarterly deck, now one afternoon",
+      },
+      { value: "40+ people", label: "use it, at least ten for 2+ hours a day" },
+      {
+        value: "One hub",
+        label: "for Affinity, PitchBook and the fund’s website",
+      },
     ],
-    workedWith: [
-      "SvelteKit",
-      "Svelte 5",
-      "Bun",
-      "TypeScript",
-      "Tailwind 4",
-      "Drizzle / Turso",
-      "Lucia",
-      "LayerChart",
+    stack: ["SvelteKit", "Bun", "Drizzle", "Turso", "LayerChart", "TipTap"],
+    shots: [
+      {
+        src: niterra_presentation,
+        alt: "Deck builder in Niterra Ventures, with buttons to sync every slide and export to PowerPoint",
+      },
+      {
+        src: niterra_captable,
+        alt: "Cap table in Niterra Ventures, with funding rounds and ownership bars",
+      },
+    ],
+    note: "Screens from a public demo seeded with fictional data.",
+  },
+  {
+    key: "homeoptions",
+    name: "HomeOptions",
+    role: "Full-stack engineer, remote for Oakland, CA",
+    years: "2022 to 2025",
+    headline: "The CRM a call floor lived in",
+    body: "I wired a CRM into Twilio’s call center and added an AI-assisted handoff, so agents had less contract to read before a call. I also built a separate Go and HTMX platform for compliance and debt settlement, and moved the public portal from a React SPA to server-rendered Next.js.",
+    facts: [
+      { value: "6+ hours", label: "a day in the CRM, for about 15 agents" },
+      { value: "50k+ leads", label: "handled by the funnels" },
+    ],
+    stack: ["SvelteKit", "Twilio", "Go", "HTMX", "Next.js"],
+    shots: [{ src: homeoptions_portal, alt: "HomeOptions public portal" }],
+  },
+  {
+    key: "flora",
+    name: "Flora",
+    role: "Precision agriculture at Santos Lab",
+    years: "2017 to 2022",
+    headline: "Farm maps that work where the signal doesn’t",
+    body: "The pest-monitoring app keeps working on a phone with no connection, then syncs when it finds one. On the web, drone, satellite and field data share one map. I stayed five years, long enough to maintain my own early decisions.",
+    facts: [
+      {
+        value: "100+ farms",
+        label: "thousands of hectares, about 20 agronomists",
+      },
+      { value: "Split view", label: "compares two dates or layers of a field" },
+      {
+        value: "Team of 5",
+        label: "I joined as a developer and left leading it",
+      },
+    ],
+    stack: ["React", "TypeScript", "Leaflet", "Turf.js", "React Native"],
+    shots: [
+      {
+        src: flora_mapa,
+        alt: "Flora map split down the middle, satellite photo on one side and vegetation index on the other",
+      },
+      {
+        src: flora_dashboard,
+        alt: "Flora dashboard with pasture quality and soil carbon charts",
+      },
     ],
   },
-  writequit: {
-    title: "writequit.dev",
-    description:
-      "A full commercial SaaS for freelance developers — task manager, time tracker, and invoice generator in one terminal-native tool with vim keybindings and markdown tasks. It bundles auth (WorkOS), PDF invoice generation (jsPDF), real-time chat and shared client boards (Convex), and password-gated permissioned sharing. I shipped it end-to-end: the product design, the opinionated UX, and the marketing voice — not just the code.",
-    link: "https://writequit.dev",
-    images: [wqBoard, wqTime, wqInvoice, wqBoardAdmin, wqClient],
-    workedWith: [
-      "SvelteKit 5",
-      "Convex",
-      "Tailwind 4",
-      "WorkOS",
-      "jsPDF",
-      "Vercel",
+  {
+    key: "crisalida",
+    name: "Crisálida",
+    role: "AI-first product, built solo, invite-only beta",
+    years: "Building now",
+    headline: "Built for my wife, who had reports to write",
+    body: "My wife is an occupational therapist, and each report took her hours. Crisálida drafts it from the patient’s record, in her voice and on her own templates. Then she reviews it and signs. It’s also built for psychologists, speech therapists, physiotherapists and nutritionists, and nothing it writes is official until the professional signs.",
+    facts: [
+      { value: "5 minutes", label: "for a report that took her 2 to 3 hours" },
+      { value: "6+ months", label: "of real use by my wife, its first user" },
+      {
+        value: "Up to 10",
+        label: "patients’ reports drafted from one instruction",
+      },
+    ],
+    stack: ["SvelteKit", "Vercel AI SDK", "OpenRouter", "TipTap", "Turso"],
+    shots: [
+      {
+        src: crisalida_draft,
+        alt: "Draft report in Crisálida with a solid orange Sign button, and the AI model and source listed below",
+      },
+      {
+        src: crisalida_workbench,
+        alt: "Signed report in Crisálida next to the assistant, with the sources it used listed below",
+      },
+    ],
+    note: "Product is in Portuguese. Patients shown are fictional.",
+    links: [{ label: "crisalida.app", href: "https://crisalida.app" }],
+  },
+  {
+    key: "writequit",
+    name: "writequit",
+    role: "Developer tool, designed and built solo",
+    years: "Live",
+    headline: "I built it to kill the invoice chore",
+    body: "Every invoice and work report used to waste a lot of my time, so I built a task manager that also runs the clock. The hours I track become the report and the PDF invoice. I’ve used it since the first version, and my hands never leave the keyboard. Vim keys move around and :commands do the rest.",
+    facts: [
+      { value: "15+ invoices", label: "of my own handled since I built it" },
+      {
+        value: "Ask Claude",
+        label: "or any MCP agent to log hours and invoice",
+      },
+      {
+        value: "Open source",
+        label: "under MIT, so go read the code on GitHub",
+        href: "https://github.com/FelipeAfonso/writequit",
+      },
+    ],
+    stack: ["SvelteKit", "Convex", "WorkOS", "jsPDF", "Vercel"],
+    shots: [
+      {
+        src: writequit_palette,
+        alt: "writequit reading tags and a due date from one line of text, above its command palette",
+      },
+      {
+        src: writequit_invoice,
+        alt: "Invoices in writequit, each with a PDF download, above a status bar with the timer running",
+      },
+    ],
+    links: [
+      { label: "writequit.dev", href: "https://writequit.dev" },
+      {
+        label: "Source on GitHub",
+        href: "https://github.com/FelipeAfonso/writequit",
+      },
     ],
   },
-  pondera: {
-    title: "pondera.casa",
-    description:
-      "A consumer product that helps you choose the right house without getting lost along the way. Paste a listing URL and pondera turns it into a structured decision — real scraping and LLM extraction, not a chat box — then curates, compares, and ranks: it pulls price, area and photos into a pros / cons / watch-outs card, scores each property on a checklist, lays them side by side with the best value per criterion highlighted, and ranks the options with plain-language reasoning. Shipped end-to-end, marketing site included.",
-    link: "https://pondera.casa",
-    images: [poCole, poPontue, poCompare, poDecida],
-    workedWith: ["Next.js 16", "React 19", "Convex", "OpenRouter"],
+  {
+    key: "turnaround",
+    name: "Turnaround",
+    role: "Music product, designed and built solo",
+    years: "Live",
+    headline: "Charts for players who already know the song",
+    body: "On stage you don’t need full sheet music. You need the next section, the chords and your entrance. I built Turnaround so a chart holds just that, with cues like “Enter with the kick on bar 3”. Stage view shows it in large type that scrolls on its own or follows a pedal.",
+    facts: [
+      {
+        value: "From a photo",
+        label: "of sheet music to a chart you can edit",
+      },
+      { value: "No signal", label: "needed on stage once a song is opened" },
+      { value: "One link", label: "and the whole band edits the same setlist" },
+    ],
+    stack: ["SvelteKit", "Convex", "OpenRouter", "VexFlow", "Vercel"],
+    shots: [
+      {
+        src: turnaround_stage,
+        alt: "Turnaround’s stage view: the song Night Ferry in large type on a dark screen, with bars of chords and a cue for each section",
+      },
+      {
+        src: turnaround_editor,
+        alt: "The same song in Turnaround’s editor, with a colored map of its sections above the chords",
+      },
+    ],
+    links: [{ label: "turnaround.band", href: "https://turnaround.band" }],
   },
-  go_htmx: {
-    title: "Go HTMX Front end Template",
-    description:
-      "In need of a performant application for my work, I created a template for a Go HTMX application. It leverages Vite for Hot Reloading and bundling, which also makes it much easier to create isolated islands using other frameworks (like React) in specific locations of the website. It worked out great, and I used it daily in my own work.",
-    link: "https://github.com/FelipeAfonso/go-htmx-starter",
-    images: [GoHTMX],
+  {
+    key: "games",
+    name: "Games, for fun",
+    role: "Sprites, music and code by me",
+    years: "After hours",
+    headline: "A hungry spider and a sudoku that cheats",
+    body: "Stupid Spooder Game is a small arcade game. Its official instructions include “If you try to eat with your butt you will die.” Sudokouija is a horror sudoku made for Scream Jam 2025, with no generative AI in it. There’s a timer, and sometimes something laughs.",
+    facts: [
+      { value: "It blinks", label: "and two numbers may have swapped places" },
+      { value: "First game", label: "I ever finished: the spider, in 2024" },
+    ],
+    stack: ["Rust", "Bevy", "LÖVE", "Lua"],
+    shots: [
+      { src: sudokouija_board, alt: "Sudokouija game board" },
+      { src: spooder_ingame, alt: "Stupid Spooder Game in play" },
+    ],
+    links: [
+      {
+        label: "Play Spooder",
+        href: "https://king-cod.itch.io/stupid-spooder-game",
+      },
+      {
+        label: "Play Sudokouija",
+        href: "https://king-cod.itch.io/sudokouija",
+      },
+      {
+        label: "Why I make stupid stuff",
+        href: "/blog/just-create-stupid-stuff",
+      },
+    ],
   },
-  stupid_spooder_game: {
-    title: "Spooder Game",
-    description:
-      "I crafted a simple game using Rust and the Bevy Game Engine. It may be a small undertaking, but I developed everything, from sprites and music to interactions.",
-    link: "https://king-cod.itch.io/stupid-spooder-game",
-    images: [StupidSpiderGameTitle, StupidSpiderGameIG],
-  },
-  sudokouija: {
-    title: "Sudokouija",
-    description:
-      "A horror sudoku built in the LÖVE (Love2D) engine for Scream Jam 2025. It turns the classic puzzle into a race against time and against the board itself — psychological-horror mechanics layered over a 9×9 grid. Sprites and code by hand, no generative AI.",
-    link: "https://king-cod.itch.io/sudokouija",
-    images: [SudokouijaTitle, SudokouijaBoard],
-  },
-  gleam_htmx: {
-    title: "HTMX Tailwind Gleam",
-    description:
-      "I created an HTMX-driven web server for the functional programming Gleam language. This open-source project is a code template with built-in tailwind support, hot reloading, and componentized templating.",
-    link: "https://github.com/FelipeAfonso/gleam_htmx_tw",
-    images: [HTMXGleam],
-  },
-  liftup: {
-    title: "Liftup Public Portals",
-    description:
-      "I created and maintained all of Liftup's public portals, including numerous forms to channel customer requests, landing pages, ad campaign entry points, and more!",
-    images: [Liftup, LiftupCustomer],
-  },
-
-  homeoptions: {
-    title: "HomeOptions Public Portals",
-    images: [HomeOptions, HomeOptionsBlog],
-    description: `HomeOptions is a real estate platform that facilitates connections between buyers and sellers. I was involved in developing public portals for users to submit requests for financial products, access blog posts, and contact real estate agents.`,
-  },
-
-  flora: {
-    title: "AG Platform Flora",
-    description: `Flora, the internal name of Santos Lab's main software, is a unique web platform for farmers and agronomists. It offers a novel approach to exploring data from different origins within their properties. With its intricate web maps, unique charts on the dashboard, numerous forms, and innovative components, Flora stands out in the agricultural tech landscape.`,
-    images: [Flora1, Flora2, Flora3, Flora4, Flora5],
-    workedWith: ["React.js", "Leaflet", "React Hook Form", "Turf.js"],
-  },
-  floraMonitoring: {
-    title: "Prague Monitoring App",
-    description: `The Prague Monitoring App, a React Native app for Android and iOS, was developed with practicality in mind. It aimed to monitor pests and plagues in farms and their fields, with an 'offline first' approach to accommodate the limited connectivity in these areas. As a map-centric app, we built extra features on top of Google Maps API, ensuring its usefulness even in remote locations. While the app is not yet available to the public, it is already making a difference for farmers and agronomists associated with Santos Lab.`,
-    images: [FloraApp1, FloraApp2, FloraApp3, FloraApp4, FloraApp5],
-    workedWith: ["React Native", "Google Maps", "Turf.js"],
-  },
-  aluraChallenge: {
-    title: "Code Editor and Community",
-    description:
-      "I participated in a four-week challenge to develop a code editor and community web app. I've used React/NextJS and some technologies I had never used before.",
-    images: [Alura1, Alura2, Alura3, Alura4],
-    link: "https://github.com/FelipeAfonso/alura-challenge-all-dev",
-    workedWith: ["Next.js"],
-  },
-};
+];

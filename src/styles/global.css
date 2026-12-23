@@ -1,444 +1,63 @@
-@import "tailwindcss";
-
-@plugin "@tailwindcss/typography";
-
-@source "../";
-
-@font-face {
-  font-family: "ProFont";
-  src: url("/fonts/profont.woff") format("woff");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* ============================================================
-   Origin — the felipeafonso.com identity: dark zinc ground,
-   indigo→violet ambient glow, topographic texture behind content,
-   Josefin Sans (display) / Roboto Slab (body) / ProFont (mono).
-   Tokens live in @theme + :root so Tailwind generates bg-paper,
-   text-ink, text-accent, font-display, etc. Product sub-palettes
-   (wq-*, pondera-*) are constant.
-   ============================================================ */
-@theme {
-  --color-paper: #18181b;
-  --color-paper-raised: #232328;
-  --color-ink: #fafafa;
-  --color-ink-muted: #a1a1aa;
-  --color-accent: #818cf8;
-  --color-accent-2: #a855f7;
-  --color-accent-bright: #a5b4fc; /* brighter indigo for section eyebrows (≈9:1 on paper) */
-  --color-rule: oklch(1 0 0 / 0.1);
-
-  --font-display: "Josefin Sans Variable", system-ui, sans-serif;
-  --font-body: "Roboto Slab", Georgia, serif;
-  --font-mono: "ProFont", ui-monospace, monospace;
-
-  /* CONSTANT product sub-palettes */
-  --color-wq-ground: #0d0f17;
-  --color-wq-text: #f4f0e8;
-  --color-wq-lime: #a9e34b;
-  --color-wq-frame: #262a36;
-  --color-pondera-paper: #f7f5ef;
-  --color-pondera-ink: #1a1714;
-  --color-pondera-navy: #1e3a52;
-  --color-pondera-gold: #b8860b;
-  /* Niterra flagship — teal accent on the dark ground */
-  --color-ni-teal: #2dd4bf;
-  --color-ni-panel: #15201d;
-  --color-ni-frame: #244742;
-  /* Niterra flagship — hybrid dark→light world */
-  --color-ni-deep: #08120f; /* deep teal-black masthead bg */
-  --color-ni-paper: #eef4f3; /* cool near-white gallery bg */
-  --color-ni-ink: #0f1f1c; /* body text on light (AAA) */
-  --color-ni-ink-muted: #4a5d59; /* muted text on light (AA) */
-  --color-ni-line: #cfe0dc; /* subtle border on light */
-  --color-ni-teal-deep: #0c726a; /* teal labels on light (AA ≥4.5:1) */
-  /* Crisálida — the product's "Sereno: Sálvia & Barro" tokens, carried onto the mat */
-  --color-cs-paper: oklch(0.978 0.008 95); /* oat-paper band bg */
-  --color-cs-card: oklch(0.995 0.005 95); /* plate frames, stat cards */
-  --color-cs-ink: oklch(0.245 0.016 150); /* body text on oat (AAA) */
-  --color-cs-ink-muted: oklch(0.455 0.018 145); /* muted text on oat (AA) */
-  --color-cs-line: oklch(0.885 0.012 100); /* subtle border on oat */
-  --color-cs-sage: oklch(
-    0.47 0.075 162
-  ); /* deep clinical sage — labels on oat (AA) */
-  --color-cs-sage-bright: oklch(
-    0.74 0.1 160
-  ); /* lightened sage — glow mixes only */
-  --color-cs-clay: oklch(
-    0.585 0.123 53
-  ); /* terracotta — non-text marks (≥3:1) */
-  --color-cs-clay-deep: oklch(
-    0.49 0.112 53
-  ); /* clay for small text on oat (AA) */
-  --color-cs-loam: oklch(
-    0.215 0.012 150
-  ); /* warm-loam charcoal (dark-theme ground) */
-  --color-cs-loam-line: oklch(0.32 0.014 150); /* border on loam */
-
-  --ease-press: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
+/* The map's colours and lettering, shared by the homepage, the blog and the
+   résumé. */
 :root {
-  --content-max: 80rem;
-  --gutter: clamp(1.25rem, 5vw, 6rem);
-  --space-section: clamp(5rem, 11vw, 9rem);
-  --running-head-h: 2.75rem;
-  --panel-radius: 20px; /* rounded "card" corner for project worlds on the mat */
-
-  /* topographic map behind content + ambient accent glow */
-  --grain-opacity: 0.07;
-  --overlay-blend: normal;
-  --overlay-image: url("/topo.svg");
-  --overlay-size: cover;
-  --overlay-z: -1;
-  --gradient-accent: linear-gradient(
-    90deg,
-    var(--color-accent),
-    var(--color-accent-2)
-  );
-  --glow:
-    radial-gradient(
-      52% 36% at 50% -4%,
-      color-mix(in oklch, var(--color-accent) 28%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      42% 32% at 88% 62%,
-      color-mix(in oklch, var(--color-accent-2) 16%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      38% 30% at 4% 96%,
-      color-mix(in oklch, var(--color-accent-2) 8%, transparent),
-      transparent 72%
-    );
-  --shadow-paper: 0 1px 2px oklch(0 0 0 / 0.35), 0 18px 44px oklch(0 0 0 / 0.5);
-  --display-weight: 600;
-  --display-tracking: -0.01em;
+  --ink: #1c2622;
+  --paper: #fff;
+  --field: #dfe8dc;
+  --course: #c93a11;
+  --line: 1.5px solid var(--ink);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--running-head-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
-
 body {
-  font-family: var(--font-body);
-  color: var(--color-ink);
-  background-color: var(--color-paper);
-  background-image: var(--glow, none);
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  background: var(--field);
+  color: var(--ink);
+  font:
+    400 1.0625rem/1.5 "Familjen Grotesk Variable",
+    sans-serif;
 }
-
-::selection {
-  background: var(--color-accent);
-  color: var(--color-paper);
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
 }
-
-:focus-visible {
-  outline: 2px solid var(--color-accent);
+ul,
+ol {
+  list-style: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+}
+a:focus-visible {
+  outline: 3px solid var(--course);
   outline-offset: 2px;
 }
-
-/* topographic texture, behind content (--overlay-z: -1) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: var(--overlay-z, 60);
-  pointer-events: none;
-  opacity: var(--grain-opacity, 0.04);
-  mix-blend-mode: var(--overlay-blend, soft-light);
-  background-image: var(--overlay-image, none);
-  background-size: var(--overlay-size, 160px 160px);
-}
-
-/* ---- layout helpers ---- */
-.wrap {
-  width: 100%;
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.col-measure {
-  max-width: 62ch;
-}
-
-/* ---- display type ---- */
-.t-display {
-  font-family: var(--font-display);
-  font-weight: var(--display-weight, 640);
-  font-variation-settings: "wght" var(--display-weight, 640);
-  letter-spacing: var(--display-tracking, -0.02em);
-  line-height: 0.98;
-}
-.t-headline {
-  font-family: var(--font-display);
-  font-weight: var(--display-weight, 600);
-  font-variation-settings: "wght" var(--display-weight, 600);
-  letter-spacing: var(--display-tracking, -0.01em);
-  line-height: 1;
-}
-.t-emph {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 500;
-}
-
-/* ---- mono kicker ---- */
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  line-height: 1.4;
-}
-
-/* ---- unified section eyebrow (number + kicker on one baseline) ---- */
-.section-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  line-height: 1.4;
-}
-.section-eyebrow .num {
-  font-weight: 600;
-}
-/* dimmed em-dash separator after the number (echoes the "F—" mark) */
-.section-eyebrow .num::after {
-  content: "\00a0—\00a0";
-  font-weight: 400;
-  opacity: 0.5;
-}
-/* short accent tick leading the number; inherits the eyebrow color */
-.section-eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 0.1875rem; /* 3px */
-  height: 0.85em;
-  margin-right: 0.6em;
-  border-radius: 1px;
-  background: currentColor;
-  vertical-align: -0.04em;
-}
-
-/* ---- editorial CTA links (animated accent underline) ---- */
-.ed-link {
-  font-family: var(--font-mono);
-  position: relative;
-  color: var(--color-ink);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.ed-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 1.5px;
-  background: var(--gradient-accent);
-  transform: scaleX(var(--u, 0.18));
-  transform-origin: left;
-  transition: transform 0.28s var(--ease-press);
-}
-.ed-link:hover::after,
-.ed-link:focus-visible::after {
-  transform: scaleX(1);
-}
-
-/* hero headline draw-in underline */
-.draw-underline {
-  background-image: var(--gradient-accent);
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 100% 3px;
-  transition: background-size 0.5s var(--ease-press) 0.25s;
-}
-.js .draw-underline {
-  background-size: 0% 3px;
-}
-.is-revealed .draw-underline,
-.draw-underline.is-revealed {
-  background-size: 100% 3px;
-}
-
-/* ---- scroll reveal ----
-   .js .reveal is only the pre-JS hidden state; GSAP (src/scripts/motion.ts)
-   drives the entrance and adds .is-revealed when it lands. */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(1rem);
-}
-.reveal.is-revealed {
-  opacity: 1;
-  transform: none;
-}
-
-/* draw-in hairline rules */
-.rule-draw {
-  transform-origin: left;
-  transition: transform 0.5s var(--ease-press);
-}
-.js .rule-draw {
-  transform: scaleX(0);
-}
-.rule-draw.is-revealed {
-  transform: scaleX(1);
-}
-
-/* vertical draw-in rule (blockquote left border) */
-.rule-draw-v {
-  position: relative;
-}
-.rule-draw-v::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 2px;
-  background: var(--rule-v, var(--color-accent));
-  transform-origin: top;
-  transition: transform 0.6s var(--ease-press) 0.2s;
-}
-.js .rule-draw-v::before {
-  transform: scaleY(0);
-}
-.rule-draw-v.is-revealed::before {
-  transform: scaleY(1);
-}
-
-/* teal top-tick on the Niterra stat cards, drawn on reveal */
-.stat-tick {
-  position: relative;
-}
-.stat-tick::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 1.25rem;
-  width: 2.5rem;
-  height: 2px;
-  background: var(--tick, var(--color-ni-teal));
-  transform-origin: left;
-  transition: transform 0.5s var(--ease-press) 0.2s;
-}
-.js .stat-tick::before {
-  transform: scaleX(0);
-}
-.stat-tick.is-revealed::before {
-  transform: scaleX(1);
-}
-
-/* 1px top edge-light on the big mat panels — they read as lit objects */
-.panel-lit::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  z-index: 30;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    oklch(1 0 0 / 0.14),
-    transparent
-  );
-}
-
-/* plate frame: hover lift + tone-aware halo (tone sets --plate-halo) */
-.plate-frame {
-  box-shadow: var(--shadow-paper);
-  transition:
-    transform 0.5s var(--ease-press),
-    box-shadow 0.5s var(--ease-press);
-}
-@media (hover: hover) {
-  .group:hover .plate-frame,
-  .group:focus-within .plate-frame {
-    transform: translateY(-3px);
-    box-shadow:
-      0 0 0 1px
-        color-mix(
-          in oklch,
-          var(--plate-halo, var(--color-accent)) 35%,
-          transparent
-        ),
-      0 24px 56px oklch(0 0 0 / 0.55);
-  }
-}
-
-/* running-head scroll-progress hairline (GSAP-scrubbed; scaleX(0) without JS) */
-#rh-progress {
-  position: absolute;
-  inset: auto 0 -1px 0;
-  height: 1.5px;
-  background: var(--gradient-accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  pointer-events: none;
-}
-
-/* writequit blinking cursor — the only decorative loop */
-@keyframes wq-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-.wq-cursor {
-  animation: wq-blink 1.06s step-end infinite;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .reveal,
-  .rule-draw {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  [data-parallax] {
-    transform: none !important;
-  }
-  .rule-draw-v::before,
-  .stat-tick::before {
-    transform: none !important;
-  }
-  .draw-underline {
-    background-size: 100% 3px !important;
-  }
+::selection {
+  background: var(--course);
+  color: #fff;
 }
