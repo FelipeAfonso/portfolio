@@ -1,150 +1,99 @@
 # AGENTS.md
 
-## Project Overview
+## Project overview
 
-Personal portfolio site built with **Astro v4**, **Tailwind CSS v3**, **Alpine.js**, and **TypeScript** (strictest mode). Static site (SSG) deployed to `https://www.felipeafonso.com`.
+Personal portfolio site built with **Astro 7** and **TypeScript** (strictest
+mode). Static site (SSG), deployed by Vercel from `main` to
+`https://www.felipeafonso.com`. There is no CSS or UI framework: styles are
+plain CSS and the only client-side code is `src/scripts/course.ts`.
 
-## Build / Dev / Format Commands
+The homepage is an orienteering map. Each project is a numbered control on a
+course, and scrolling moves the camera along it.
+
+## Commands
+
+The project uses **bun** (`bun.lockb` is the only lockfile).
 
 ```bash
-# Development server (port 4321)
-npm run dev
-
-# Production build (runs astro check + astro build)
-npm run build
-
-# Preview production build locally
-npm run preview
-
-# Format all files with Prettier
-npm run format
+bun run dev         # development server, port 4321
+bun run build       # astro check + astro build
+bun run preview     # serve the production build
+bun run format      # Prettier
+bun run resume:pdf  # build, then write public/resume.pdf from /resume
 ```
 
-There are no lint, test, or CI commands. The only code quality check is `astro check` (TypeScript validation), which runs as part of `npm run build`.
+There are no lint or test commands. `astro check`, which runs as part of the
+build, is the only code check.
 
-## Project Structure
+## Project structure
 
 ```
-content/           # Data files (TS) exporting typed Record<string, T> objects
-  images/          # Project screenshot images (PNG/WebP)
-  professional.ts  # Work experience data
-  academic.ts      # Education data
-  projects.ts      # Project data with image imports
-  libraries.ts     # Technology/library data
+content/             # All page copy and data, as typed TS
+  images/            # Project screenshots, optimised by astro:assets
+  profile.ts         # Name, headline, intro, closing copy, links
+  projects.ts        # Projects, in course order
+  professional.ts    # Jobs, shown on the résumé
+  academic.ts        # Education, shown on the résumé
+scripts/
+  generate-resume-pdf.ts
 src/
-  components/      # Astro components (PascalCase filenames)
-  images/          # Astro-optimized images
-  layouts/         # Page layouts (Layout.astro, BlogLayout.astro)
-  pages/           # File-based routing
-    blog/          # Markdown blog posts (kebab-case filenames)
-    index.astro    # Homepage
-public/            # Static assets (favicons, fonts, images, PDF)
+  components/Posthog.astro
+  layouts/           # Layout.astro (head, meta tags), BlogLayout.astro
+  pages/
+    index.astro      # The course
+    resume/          # Printable résumé, source of public/resume.pdf
+    blog/            # Markdown posts (kebab-case filenames)
+  scripts/course.ts  # Terrain, course drawing, camera and section jumps
+  styles/global.css  # Reset, colour tokens, links, selection, focus
+public/              # Icons, og.jpg, resume.pdf, blog images
 ```
 
-## Code Style Guidelines
+## Content
 
-### Formatting
+- The homepage and the résumé read the same files. After changing `content/`,
+  run `bun run resume:pdf` and commit the new `public/resume.pdf`.
+- `projects.ts` order is the course order. `COURSE` in `course.ts` holds one map
+  position per stop: start, each project, finish. Adding or removing a project
+  means adding or removing a position.
+- A fact's `value` must fit on one line, about 13 characters. Its `label` is
+  three to nine words, starts lower-case and has no full stop.
+- Only link work Felipe can show publicly. Flora and HomeOptions have no links
+  on purpose.
+- Do not invent metrics. Copy uses no em or en dashes.
+- Dates in `professional.ts` and `academic.ts` are `MM/YYYY`, or `"isCurrent"`.
+- `public/og.jpg` is a 1200x630 screenshot of the top of the homepage without
+  the course list. Retake it when the headline changes.
 
-Prettier is the sole formatter. Config in `.prettierrc.mjs`:
+## Code style
 
-- Plugins: `prettier-plugin-astro`, `prettier-plugin-tailwindcss`
-- `htmlWhitespaceSensitivity: "ignore"`
-- Astro files use the `astro` parser
+- Prettier is the formatter (`.prettierrc.mjs`). Run it before committing.
+- TypeScript extends `astro/tsconfigs/strictest`. Use `type` for data shapes,
+  `interface Props` in component frontmatter and `import type` for types.
+  Avoid `any`.
+- Variables and functions are snake_case, types and components PascalCase,
+  component props camelCase.
+- Imports use double quotes and relative paths. Order: fonts and CSS,
+  components, content, scripts, then packages.
+- Use the colour tokens in `global.css`. Page styles go in the page's own
+  scoped `<style>`. The typeface is Familjen Grotesk.
+- Respect `prefers-reduced-motion` in anything that moves.
 
-Run `npm run format` before committing.
+## Blog posts
 
-### TypeScript
+Markdown files in `src/pages/blog/` with frontmatter:
 
-- Strictest mode via `"extends": "astro/tsconfigs/strictest"` (strict, strictNullChecks, noUncheckedIndexedAccess, exactOptionalPropertyTypes).
-- Use `type` keyword for data shape definitions (`export type Project = { ... }`).
-- Use `interface Props` (not exported) inside Astro component frontmatter for component prop typing.
-- Use `Record<string, T>` for data collections in content files.
-- Use union literal types for special values: `endDate: string | "isCurrent"`.
-- Mark optional properties with `?` and access them with optional chaining (`?.`).
-- Use `import type { ... }` for type-only imports (e.g., `import type { ImageMetadata } from "astro"`).
-- Avoid `any` unless strictly necessary.
+```yaml
+layout: ../../layouts/BlogLayout.astro
+title: Post Title
+date: Month Day, Year # human-readable, not ISO
+description: Used for the meta tags
+image: /path-to-image.webp # public path for the link preview
+```
 
-### Naming Conventions
+Use `##` headings as section dividers. There is no generated listing, so link a
+new post from the page it relates to.
 
-| Element             | Convention | Examples                                      |
-| ------------------- | ---------- | --------------------------------------------- |
-| Astro components    | PascalCase | `ExperienceCard.astro`, `BlogLayout.astro`    |
-| Content data files  | lowercase  | `professional.ts`, `projects.ts`              |
-| Blog markdown files | kebab-case | `just-create-stupid-stuff.md`                 |
-| Types               | PascalCase | `Experience`, `Project`, `Library`, `Props`   |
-| Variables/functions | snake_case | `date_sort`, `professional_parsed`, `img_idx` |
-| Component props     | camelCase  | `isLast`, `startDate`, `workedWith`           |
-| Data object keys    | snake_case | `go_htmx`, `venture_lab_niterra`              |
+## Analytics
 
-### Imports
-
-Order imports in Astro frontmatter as follows:
-
-1. Font side-effect imports (`import "@fontsource/..."`)
-2. Astro components (layouts, then components)
-3. Content/data imports (named exports from `content/`)
-4. Asset imports (images)
-5. Third-party libraries (dayjs, etc.)
-6. Astro-specific imports (`astro:assets`, `astro` types)
-
-All imports use **double quotes** and **relative paths** (`../`, `../../`). Place dayjs `.extend()` calls immediately after their plugin imports.
-
-### Astro Component Patterns
-
-- Define `interface Props` in the frontmatter, then destructure from `Astro.props`.
-- No default prop values -- use `?.` optional chaining and `?? []` in templates.
-- Use spread operator to pass data objects as props: `<ExperienceCard {...item} />`.
-- Conditional rendering: ternary for if/else, short-circuit (`&&`) for optional content.
-- List rendering: `.map()` with index for positional logic (last item, carousel index).
-- Layouts use `<slot />` for content injection.
-
-### Tailwind CSS
-
-- Utility-first: long class strings directly in markup, no `@apply` directives.
-- Dark theme throughout: `bg-zinc-900` base, zinc/neutral color palette, `text-white`.
-- Mobile-first responsive with `sm:`, `md:`, `lg:`, `max-sm:` prefixes.
-- Tailwind class ordering is enforced by `prettier-plugin-tailwindcss`.
-- Use Tailwind Typography plugin (`prose prose-zinc prose-invert`) for blog content.
-- Custom `.app-container` class defined in global CSS in `Layout.astro` for page width.
-- Custom fonts: `font-sans` = Josefin Sans, `font-serif` = Roboto Slab, `font-mono` = ProFont.
-
-### Alpine.js
-
-- Used for client-side interactivity (dialogs, image carousels).
-- Declare state with `x-data` inline on the container element.
-- Reference DOM elements with `x-ref` and access via `$refs`.
-- Use `@click` for event handling with inline expressions.
-- Use `x-show` for conditional display.
-- Global helpers (like `is_in_dialog`) are defined as `<script is:inline is:raw>` in `Layout.astro`.
-
-### Content Data Model
-
-- Content lives in `/content/*.ts` as exported `Record<string, T>` objects, not Astro Content Collections.
-- Each file defines and exports its own type (`Experience`, `Project`, `Library`).
-- Images are ESM-imported in content files and typed as `ImageMetadata[]`.
-- Pages import content, convert to arrays with `Object.values()`, sort, and map to components.
-- Dates use `MM/YYYY` string format, parsed with dayjs and `customParseFormat` plugin.
-
-### Blog Posts
-
-- Markdown files in `src/pages/blog/` with frontmatter:
-  ```yaml
-  layout: ../../layouts/BlogLayout.astro
-  title: Post Title
-  date: Month Day, Year # Human-readable, not ISO
-  description: SEO description # Used for OG/Twitter meta tags
-  image: /path-to-image.webp # Public asset path for OG image
-  ```
-- `BlogLayout.astro` generates OG, Twitter, and article meta tags from frontmatter.
-- Blog listing on the homepage is currently hardcoded HTML (not auto-generated).
-- Use `##` (H2) headings as section dividers within posts.
-
-### Error Handling
-
-- No try/catch or error boundaries -- the site is fully static/SSG.
-- Defensive coding via optional chaining (`?.`) and nullish coalescing (`?? []`).
-- Data from content files is trusted at the type level with no runtime validation.
-
-### Analytics
-
-PostHog analytics is embedded via the `Posthog.astro` component, included in both layouts. Do not modify the PostHog initialization script or API key without explicit instruction.
+PostHog is embedded by `Posthog.astro`, included in `Layout.astro`. Do not
+modify the initialization script or API key without explicit instruction.

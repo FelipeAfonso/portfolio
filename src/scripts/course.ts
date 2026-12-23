@@ -43,9 +43,16 @@ export const COURSE: Point[] = [
   [1420, 760],
 ];
 
-/* A hollow dug beside control 6, so pondera always has its pond. */
-const POND: Point = [1030, 1730];
-const POND_REACH = 120;
+/* A side path beside control 6 that ends in a loop, so Turnaround always has
+   somewhere to turn around. */
+const TURNING_LOOP: Point[] = [
+  [860, 2080],
+  [950, 1900],
+  ...Array.from({ length: 9 }, (_, i): Point => {
+    const angle = Math.PI * (0.5 + i / 4);
+    return [930 + Math.cos(angle) * 68, 1680 + Math.sin(angle) * 68];
+  }),
+];
 
 function make_random(seed: number) {
   let state = seed;
@@ -196,8 +203,7 @@ function build_terrain() {
   const height = make_field((x, y) => {
     const base = hills(x / 520, y / 520, 5);
     const ridge = 1 - Math.abs(hills(x / 900 + 40, y / 900 + 12, 3) * 2 - 1);
-    const from_pond = Math.hypot(x - POND[0], y - POND[1]) / POND_REACH;
-    return base * 0.75 + ridge * 0.25 - 0.3 * Math.exp(-(from_pond ** 2));
+    return base * 0.75 + ridge * 0.25;
   });
   const growth = make_field((x, y) => cover(x / 330, y / 330, 4));
   const clearing = make_field((x, y) => cover(x / 420 + 60, y / 420 + 31, 3));
@@ -292,6 +298,7 @@ function build_terrain() {
       [2560, 2900],
       [2420, 2300],
     ],
+    TURNING_LOOP,
   ].map((line) => spline(line as Point[]));
 
   return {

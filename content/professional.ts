@@ -1,7 +1,6 @@
 export type Experience = {
   title: string;
   company?: string;
-  logo?: string;
   location: string;
   startDate: string;
   endDate: string | "isCurrent";
@@ -12,17 +11,15 @@ export type Experience = {
 export const professional: Record<string, Experience> = {
   venture_lab_niterra: {
     title: "Software Engineer",
-    logo: "/venture-lab-niterra-group.webp",
     company: "Venture Lab Niterra Group",
     location: "United States",
     startDate: "05/2025",
     endDate: "isCurrent",
     description: [
-      `Built Niterra Ventures, the internal system of record for the venture arm's entire investment lifecycle — portfolio companies and their quarterly financials, editable cap tables, scenario-based exit models, a deal funnel, expense and contract tracking, board-deck generation, and P&L / balance-sheet reporting.`,
-      `Consolidated an Affinity CRM workflow and eight sprawling spreadsheets into a single platform (8 → 1), now the daily system of record for 40+ people across the firm — 10+ of them in it 2+ hours a day.`,
-      `Cut the senior principal's quarterly portfolio deck from ~120 hours of manual work to a seconds-long export he finishes by hand in about a day.`,
-      `Wired live integrations (Affinity CRM, PitchBook, Webflow) and mapped Excel imports so quarterly company reports map straight in — saving ~1 hour per company per quarter with no re-keying.`,
-      `Iterated continuously on the platform's internal tooling to reduce operational friction across the team's day-to-day workflows.`,
+      "Built Niterra Ventures, the internal platform for the fund’s portfolio companies, quarterly financials, editable cap tables, exit models, deal funnel, expenses, contracts, P&L and balance-sheet reporting.",
+      "Replaced eight spreadsheets and an Affinity CRM workflow with one system now used by 40+ people, at least ten of them for 2+ hours a day.",
+      "Cut the quarterly portfolio deck from about 120 hours to one afternoon, about 4 hours, exporting to PowerPoint so the principal can adjust any slide.",
+      "Connected Affinity, PitchBook and the fund’s website by API and webhook, and built mapped Excel imports that save about 1 hour per company per quarter without re-keying.",
     ],
     workedWith: [
       "SvelteKit",
@@ -41,17 +38,16 @@ export const professional: Record<string, Experience> = {
   },
   basement_lab: {
     title: "Software Engineer",
-    logo: "/the-basement-lab.webp",
     company: "The Basement LAB",
     location: "Spain",
     startDate: "06/2025",
     endDate: "10/2025",
     description: [
-      `Led a legacy application rewrite focused on web performance, delivering major improvements across authentication, data fetching, and rendering.`,
-      `Built a reusable open-source component library adopted across the company's web applications.`,
+      "Led the rewrite of a legacy web app to improve performance across authentication, data fetching and rendering.",
+      "Built an open-source component library used across the company’s web apps.",
     ],
     workedWith: [
-      "NextJS",
+      "Next.js",
       "TypeScript",
       "Component Libraries",
       "Web Performance",
@@ -59,23 +55,22 @@ export const professional: Record<string, Experience> = {
   },
   homeoptions: {
     title: "Software Engineer",
-    logo: "/homeoptions.webp",
     company: "HomeOptions",
-    location: "Oakland - CA",
+    location: "Oakland, CA",
     startDate: "05/2022",
     endDate: "06/2025",
     description: [
-      `Built a custom CRM platform with SvelteKit integrated with Twilio's Call Center, and created an AI-assisted call handoff tool for sales agents to streamline contract reading.`,
-      `Revamped the legacy user portal from a React SPA to NextJS SSR, improving performance and SEO, and developed high-converting landing pages for ad campaigns.`,
-      `Built a Compliance Management Platform using GoLang, HTMX and Tailwind, working closely with Finance and Product teams on debt settlement workflows.`,
-      `Developed internal tools spanning campaign management, contract tracking, and a cookie banner SaaS product used both internally and by external clients.`,
+      "Wired a SvelteKit CRM into Twilio’s call center, used 6+ hours a day by about 15 agents, and added an AI-assisted handoff to cut contract reading before calls.",
+      "Rebuilt the public portal from a React SPA to server-rendered Next.js for performance and SEO, and built campaign landing pages and funnels that handled 50k+ leads.",
+      "Built a compliance and debt-settlement platform in Go, HTMX and Tailwind with the finance and product teams.",
+      "Shipped internal tools for campaign management and contract tracking, plus a cookie-banner SaaS used internally and by external clients.",
     ],
     workedWith: [
-      "NextJS",
+      "Next.js",
       "Tailwind",
-      "GoLang",
+      "Go",
       "HTMX",
-      "Svelte Kit",
+      "SvelteKit",
       "PostgreSQL",
       "AWS",
       "Docker",
@@ -83,16 +78,15 @@ export const professional: Record<string, Experience> = {
     ],
   },
   santoslab: {
-    title: "Front end Developer / Tech Lead",
-    logo: "/santoslab.webp",
+    title: "Front-end Developer, then Tech Lead",
     company: "Santos Lab",
     location: "Rio de Janeiro, Brazil",
     startDate: "03/2017",
     endDate: "05/2022",
     description: [
-      `Grew from Front end Developer to Tech Lead over 5 years, eventually leading a team of 5 engineers building a comprehensive precision agriculture platform.`,
-      `Built a React/TypeScript platform integrating drone, satellite, and in-field data with geospatial analysis (Turf.js, Leaflet), giving farmers actionable insights through interactive maps with split-view comparison and measurement tools.`,
-      `Created a React Native app for offline field data collection with seamless sync to the main platform for map and report generation.`,
+      "Joined as a developer and left five years later leading a team of five on Flora, a precision agriculture platform used by about 20 agronomists across 100+ farms and thousands of hectares.",
+      "Built the React and TypeScript web platform combining drone, satellite and field data on Leaflet and Turf.js maps, with split-view comparison and measurement tools.",
+      "Shipped a React Native field app that works offline and syncs later to the main platform for maps and reports.",
     ],
     workedWith: [
       "React.js",
@@ -105,13 +99,12 @@ export const professional: Record<string, Experience> = {
   },
   seedz: {
     title: "Mobile Developer",
-    logo: "/academic.svg",
     company: "Independent",
-    location: "São Carlos - São Paulo, Brazil",
+    location: "São Carlos, São Paulo, Brazil",
     startDate: "02/2017",
     endDate: "06/2017",
     description: [
-      `Built a native Android micro-investing app for a startup contest sponsored by Itaú, one of Brazil's largest banks.`,
+      "Built a native Android micro-investing app for a startup contest sponsored by Itaú, one of Brazil’s largest banks.",
     ],
     workedWith: ["Java", "Android SDK"],
   },

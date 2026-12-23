@@ -1,1545 +1,791 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import RunningHead from "../components/RunningHead.astro";
-import SectionHeader from "../components/SectionHeader.astro";
-import Plate from "../components/Plate.astro";
-import PhoneFrame from "../components/PhoneFrame.astro";
-import DeliveredToken from "../components/DeliveredToken.astro";
+import { profile } from "../../content/profile";
+import { projects } from "../../content/projects";
+import { COURSE } from "../scripts/course";
 import { Image } from "astro:assets";
 
-// writequit (dark / terminal)
-import wqBoard from "../../content/images/pitch/writequit-board.webp";
-import wqTime from "../../content/images/pitch/writequit-time.webp";
-import wqInvoice from "../../content/images/pitch/writequit-invoice.webp";
-import wqBoardAdmin from "../../content/images/pitch/writequit-board-admin.webp";
-import wqClient from "../../content/images/pitch/writequit-client-board.webp";
-
-// pondera (light / friendly)
-import poCole from "../../content/images/pitch/pondera-cole.png";
-import poPontue from "../../content/images/pitch/pondera-pontue.png";
-import poCompare from "../../content/images/pitch/pondera-compare.png";
-import poDecida from "../../content/images/pitch/pondera-decida.png";
-
-// Flora (Santos Lab)
-import flMapa from "../../content/images/Flora-Mapa.png";
-import flDash from "../../content/images/Flora-Dashboard.png";
-import flMapaF from "../../content/images/Flora-MapaF.png";
-import flApp from "../../content/images/FloraApp-SelectedFarm.png";
-
-// public-facing work
-import hoPortal from "../../content/images/HomeOptions.png";
-import hoBlog from "../../content/images/HomeOptionsBlog.png";
-import liftPortal from "../../content/images/LiftUpPortal.png";
-
-// range / build-for-fun
-import gameTitle from "../../content/images/StupidSpiderGameTitle.png";
-import gameIG from "../../content/images/StupidSpiderGameIG.png";
-import sudoTitle from "../../content/images/SudokouijaTitle.png";
-import sudoBoard from "../../content/images/SudokouijaBoard.png";
-import goHtmx from "../../content/images/go-htmx.webp";
-import gleamHtmx from "../../content/images/HTMX_Gleam.png";
-
-// logo
-import niterraLogo from "../../content/images/venturelabngk_logo.jpg";
-
-// Niterra Ventures — demo app screens (clean-slate instance, fictional data)
-import niDash from "../../content/images/niterra/niterra-dashboard.png";
-import niCompanies from "../../content/images/niterra/niterra-companies.png";
-import niCompany from "../../content/images/niterra/niterra-company.png";
-import niValuation from "../../content/images/niterra/niterra-valuation.png";
-import niCaptable from "../../content/images/niterra/niterra-captable.png";
-import niFunnel from "../../content/images/niterra/niterra-funnel.png";
-import niExpend from "../../content/images/niterra/niterra-expenditures.png";
-import niAccuracy from "../../content/images/niterra/niterra-accuracy.png";
-import niPresentation from "../../content/images/niterra/niterra-presentation.png";
-import niReports from "../../content/images/niterra/niterra-reports.png";
-
-// Crisálida — marketing screenshots (demo workspace, fictional patients)
-import csWorkbench from "../../content/images/crisalida/crisalida-workbench.png";
-import csDraftDark from "../../content/images/crisalida/crisalida-draft-dark.png";
-import csAssistant from "../../content/images/crisalida/crisalida-assistant.png";
-import csSigned from "../../content/images/crisalida/crisalida-signed.png";
-import csAgenda from "../../content/images/crisalida/crisalida-agenda.png";
-import csPatient from "../../content/images/crisalida/crisalida-patient.png";
-import csToday from "../../content/images/crisalida/crisalida-today.png";
-import csTemplates from "../../content/images/crisalida/crisalida-templates.png";
-
-const niStats = [
-  {
-    big: "120h → 1 day",
-    label: "Quarterly portfolio deck",
-    note: "Took the senior principal ~120 hrs by hand each quarter. The tool exports it in seconds; he finishes it by hand in about a day.",
-  },
-  {
-    big: "40+ users",
-    label: "Across the firm",
-    note: "The investment team's daily system of record — 10+ of them in it 2+ hrs a day.",
-  },
-  {
-    big: "8 → 1",
-    label: "One source of truth",
-    note: "Eight sprawling Excel sheets — some enormous — consolidated into one platform.",
-  },
-  {
-    big: "~1 hr / co / qtr",
-    label: "Saved on report intake",
-    note: "Quarterly company reports map straight in from Excel — no re-keying, every quarter, every company.",
-  },
-];
-
-const csStats = [
-  {
-    big: "12 tools",
-    label: "An assistant with hands",
-    note: "The agent searches patients, reads the record, drafts documents and books appointments — every mutation becomes an in-chat card the professional confirms before it runs.",
-  },
-  {
-    big: "Ask · Review · Sign",
-    label: "The trust loop",
-    note: "The AI drafts from the patient record and cites which sessions it drew from; nothing is official until signed, and signed documents never change.",
-  },
-  {
-    big: "56 e2e tests",
-    label: "Solo, but disciplined",
-    note: "15 Playwright suites, a unit-coverage ratchet, ADRs and PR-based reviews — six months and 130 commits of building like a team.",
-  },
-];
+/* The map's own positions, turned half round and squeezed to a 0 to 1 width. */
+const course_x = COURSE.map(([x]) => x);
+const east = Math.max(...course_x);
+const west = Math.min(...course_x);
+const stops = [
+  { id: "start", name: "Start" },
+  ...projects.map(({ key, name }) => ({ id: key, name })),
+  { id: "finish", name: "Finish" },
+].map((stop, i) => ({
+  ...stop,
+  x: Number(((east - (course_x[i] ?? east)) / (east - west)).toFixed(3)),
+}));
+const [headline_ask, headline_answer] = profile.headline;
 ---
 
-<Layout title="Felipe Afonso — A product team of one">
-  <RunningHead />
+<Layout
+  title={`${profile.name} | ${profile.title}`}
+  description={`${profile.headline.join(" ")} ${profile.intro}`}
+>
+  <canvas id="course-map" aria-hidden="true"></canvas>
 
-  <main id="top">
-    <!-- ============ 01 · HERO ============ -->
-    <section
-      data-folio="01"
-      data-title="Cover"
-      class="wrap flex min-h-[82svh] flex-col justify-center pb-[var(--space-section)]"
-      style="padding-top: calc(var(--running-head-h) + 5vh);"
-    >
-      <p class="section-eyebrow reveal text-accent-bright">
-        <span class="num" aria-hidden="true">01</span>Software Engineer ·
-        Full-Stack · End-to-End Ownership
-      </p>
-      <h1
-        class="t-display reveal text-ink mt-6 max-w-[16ch] text-[clamp(2.75rem,6vw+1rem,6.5rem)]"
-      >
-        Hand me a problem. I'll hand back a <span class="draw-underline">
-          working product
-        </span><span class="text-accent">.</span>
-      </h1>
-      <p
-        class="reveal col-measure text-ink mt-8 text-[clamp(1.0625rem,0.5vw+1rem,1.25rem)] leading-relaxed"
-      >
-        I work like an embedded product team of one: I take a problem from rough
-        idea to a running product — design, build, deploy — with minimal
-        hand-offs in between.
-      </p>
-      <div
-        class="reveal mt-10 flex flex-col gap-3 text-sm sm:flex-row sm:gap-10"
-      >
-        <a class="ed-link" href="mailto:fmunhozafonso@gmail.com">
-          Start a conversation → fmunhozafonso@gmail.com
-        </a>
-        <a class="ed-link" target="_blank" href="/resume.pdf">
-          /resume.pdf — the full record
-        </a>
-      </div>
-    </section>
-
-    <!-- ============ 02 · HOW I WORK ============ -->
-    <section data-folio="02" data-title="Operating Model">
-      <SectionHeader folio="02" kicker="Operating Model" id="how" />
-      <div class="wrap mt-6" data-reveal-group>
-        <p
-          class="reveal text-ink max-w-[64ch] text-[clamp(1.25rem,1vw+1rem,1.6rem)] leading-snug"
-        >
-          I tend to take a problem end-to-end — design, build, deploy, and the
-          parts no one volunteers for: auth, billing, the deploy pipeline — so
-          it lands as one decision instead of a chain of hand-offs.
-        </p>
-        <p class="reveal col-measure text-ink mt-5 leading-relaxed">
-          I'm comfortable across the stack and across languages, so I can
-          usually reach for the tool a problem wants rather than the one I
-          happen to know. I lean on AI as a multiplier on delivery speed — it's
-          a big part of why the work below — a venture firm's internal platform,
-          two commercial products of my own, and the AI-first product I'm
-          building now — each shipped from one pair of hands. I've also led a
-          small team, so I'm comfortable coordinating when a problem is bigger
-          than one person.
-        </p>
-      </div>
-    </section>
-
-    <!-- ============ 03 · NITERRA — FLAGSHIP ============ -->
-    <section
-      data-folio="03"
-      data-title="Flagship — Niterra Ventures"
-      class="relative mt-[var(--space-section)]"
-    >
-      <div class="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)]">
-        <div
-          class="border-rule panel-lit relative overflow-hidden rounded-[var(--panel-radius)] border"
-          style="box-shadow: var(--shadow-paper);"
-        >
-          <!-- ===== BAND 1 · dark masthead ===== -->
-          <div
-            class="bg-ni-deep relative overflow-hidden pt-14 pb-16 lg:pt-20 lg:pb-24"
-          >
-            <!-- contained teal glow (clipped by overflow-hidden — can't bleed into §02) -->
-            <div
-              aria-hidden="true"
-              data-drift
-              class="pointer-events-none absolute inset-x-0 top-0 z-0 h-[60vh]"
-              style="background: radial-gradient(48% 50% at 50% 0%, color-mix(in oklch, var(--color-ni-teal) 18%, transparent), transparent 70%);"
-            >
-            </div>
-            <!-- faint secondary glow, lower-right -->
-            <div
-              aria-hidden="true"
-              data-drift
-              class="pointer-events-none absolute right-0 -bottom-[10vh] z-0 h-[40vh] w-[55vw]"
-              style="background: radial-gradient(50% 50% at 80% 60%, color-mix(in oklch, var(--color-ni-teal) 9%, transparent), transparent 72%);"
-            >
-            </div>
-
-            <div class="relative z-10 px-[var(--gutter)]">
-              <header id="niterra">
-                <p class="section-eyebrow reveal text-ni-teal">
-                  <span class="num" aria-hidden="true">03</span>Flagship ·
-                  Internal platform, shipped solo
-                </p>
-                <h2
-                  class="t-headline reveal text-ni-paper mt-3 text-[clamp(2rem,3.5vw+1rem,4.25rem)]"
-                >
-                  Niterra Ventures
-                </h2>
-                <p
-                  class="t-emph reveal col-measure text-ni-paper mt-5 text-[clamp(1.4rem,1.4vw+1rem,2rem)] leading-snug"
-                >
-                  The investment team's work lived across a CRM and a stack of
-                  spreadsheets. I built one internal platform to bring it
-                  together — and it became how the team works.
-                </p>
-              </header>
-
-              <div class="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-12">
-                <p
-                  class="reveal text-ni-paper/85 text-[1.0625rem] leading-relaxed lg:col-span-7"
-                >
-                  Built for the venture arm of Niterra Group, it's the system of
-                  record for the whole investment lifecycle: portfolio companies
-                  and their quarterly financials, editable cap tables,
-                  scenario-based exit models, a deal funnel, expense & contract
-                  tracking, board-deck generation, and P&amp;L / balance-sheet
-                  reporting — fed by live integrations and mapped Excel imports.
-                </p>
-                <p
-                  class="reveal text-ni-paper/55 font-mono text-[0.8rem] leading-relaxed lg:col-span-5"
-                >
-                  <span class="text-ni-teal">stack</span> · SvelteKit · Svelte 5 ·
-                  Bun · TypeScript · Tailwind 4 · shadcn-svelte · Drizzle / Turso
-                  · Zod · Lucia auth · LayerChart · TipTap · pdfkit · deployed on
-                  Vercel<br /><br />
-                  <span class="text-ni-teal">integrates</span> · Affinity CRM · PitchBook
-                  · Webflow
-                </p>
-              </div>
-
-              <!-- impact bar: what it changed -->
-              <div class="mt-12 lg:mt-16">
-                <p class="kicker reveal text-ni-teal">What it changed</p>
-                <div
-                  class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-                  data-reveal-group
-                >
-                  {
-                    niStats.map((s) => (
-                      <div
-                        class="reveal stat-tick border-ni-teal/15 rounded-[3px] border bg-white/[0.03] p-5"
-                        style="box-shadow: var(--shadow-paper);"
-                      >
-                        <p class="t-display text-ni-teal text-[clamp(1.6rem,1.4vw+1rem,2.1rem)] leading-none">
-                          {s.big}
-                        </p>
-                        <p class="text-ni-paper mt-3 font-mono text-[0.7rem] tracking-[0.12em] uppercase">
-                          {s.label}
-                        </p>
-                        <p class="text-ni-paper/65 mt-2 text-[0.9rem] leading-relaxed">
-                          {s.note}
-                        </p>
-                      </div>
-                    ))
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ===== BAND 2 · light product gallery ===== -->
-          <div
-            class="bg-ni-paper text-ni-ink relative pt-12 pb-[var(--space-section)] lg:pt-16"
-          >
-            <div class="px-[var(--gutter)]">
-              <!-- light-band intro: orients the reader into the product gallery -->
-              <div class="max-w-[60ch]">
-                <p class="kicker reveal text-ni-teal-deep">
-                  Inside the platform
-                </p>
-                <p
-                  class="reveal text-ni-ink mt-3 text-[1.0625rem] leading-relaxed"
-                >
-                  The screens the investment team lives in — portfolio, exit
-                  models, cap tables, spend and board decks — that replaced the
-                  CRM and eight spreadsheets.
-                </p>
-              </div>
-
-              <!-- hero pedestal — now opens below the intro, with real top margin -->
-              <div class="relative z-20 mt-8 lg:mt-12" data-pedestal>
-                <div
-                  aria-hidden="true"
-                  data-pedestal-glow
-                  class="pointer-events-none absolute -inset-x-6 -top-10 -bottom-10 z-0"
-                  style="background: radial-gradient(60% 55% at 50% 35%, color-mix(in oklch, var(--color-ni-teal) 22%, transparent), transparent 70%); filter: blur(8px);"
-                >
-                </div>
-                <div class="relative z-10">
-                  <Plate
-                    src={niDash}
-                    tone="niterra"
-                    eager
-                    alt="Niterra Ventures portfolio dashboard — invested capital, exit-value range and average TVPI above a quarterly revenue trend, recent movers and a projected exit timeline"
-                    sizes="(min-width:1024px) 80vw, 92vw"
-                    widths={[768, 1280, 1920, 2560]}
-                    caption="Portfolio dashboard — invested capital, exit-value range and TVPI up top; a quarterly revenue trend, recent movers and a projected exit timeline below."
-                  />
-                </div>
-              </div>
-
-              <!-- featured showpiece: exit modeling -->
-              <div
-                class="mt-16 grid gap-8 lg:mt-24 lg:grid-cols-12 lg:items-center"
-              >
-                <div class="lg:col-span-8">
-                  <Plate
-                    src={niValuation}
-                    tone="niterra"
-                    parallax={-4}
-                    alt="Niterra exit-valuation model showing enterprise value and MOIC across low, mid and high scenarios beside a performance-ratio panel"
-                    sizes="(min-width:1024px) 64vw, 92vw"
-                    widths={[768, 1280, 1920, 2560]}
-                    caption="Exit modeling — enterprise value and MOIC across low / mid / high scenarios, with a live performance-ratio panel."
-                  />
-                </div>
-                <div class="lg:col-span-4">
-                  <p class="kicker reveal text-ni-teal-deep">
-                    Exit modeling · the showpiece
-                  </p>
-                  <p
-                    class="reveal text-ni-ink mt-3 text-[1.0625rem] leading-relaxed"
-                  >
-                    A live scenario model from entry to exit, with the waterfall
-                    and comps a real diligence deck would carry.
-                  </p>
-                  <blockquote
-                    class="reveal border-ni-teal-deep mt-6 flex gap-3 border-l-2 pl-4"
-                  >
-                    <DeliveredToken tone="teal" class="mt-1" />
-                    <p class="t-emph text-ni-ink text-[1.2rem] leading-snug">
-                      The analytical heart of the platform — the scenario math a
-                      diligence team builds by hand, made live and reusable
-                      across the whole portfolio.
-                    </p>
-                  </blockquote>
-                </div>
-              </div>
-
-              <!-- supporting modules -->
-              <div class="mt-16 space-y-14 lg:mt-24">
-                <div>
-                  <p class="kicker reveal text-ni-teal-deep">
-                    Portfolio &amp; companies
-                  </p>
-                  <p
-                    class="reveal col-measure text-ni-ink-muted mt-3 text-[0.95rem] leading-relaxed"
-                  >
-                    Every holding, its rounds and ownership, and per-company
-                    financials tracked against plan.
-                  </p>
-                  <div
-                    class="mt-5 grid gap-5 sm:grid-cols-2"
-                    data-reveal-group="scale"
-                  >
-                    <Plate
-                      src={niCompanies}
-                      tone="niterra"
-                      parallax={-6}
-                      chrome
-                      alt="Niterra companies list — every portfolio company with its rounds, investment stages, carry value and ownership"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Companies — every holding with its rounds, carry value, ownership and major rights."
-                    />
-                    <Plate
-                      src={niCompany}
-                      tone="niterra"
-                      parallax={6}
-                      chrome
-                      alt="Niterra per-company financial detail with revenue and net-income charts versus plan and liquidity ratios"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Per-company detail — revenue, net income and cash generation vs plan, with quarter-over-quarter growth, runway and per-metric variance."
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <p class="kicker reveal text-ni-teal-deep">
-                    Cap tables &amp; deal flow
-                  </p>
-                  <div
-                    class="mt-5 grid gap-5 sm:grid-cols-2"
-                    data-reveal-group="scale"
-                  >
-                    <Plate
-                      src={niCaptable}
-                      tone="niterra"
-                      parallax={-6}
-                      chrome
-                      alt="Niterra editable cap table — rounds, per-investor ownership and fully-diluted shares auto-computed from investments"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Editable cap table — rounds, per-investor ownership and fully-diluted shares, auto-computed from the underlying investments."
-                    />
-                    <Plate
-                      src={niFunnel}
-                      tone="niterra"
-                      parallax={6}
-                      chrome
-                      alt="Niterra deal funnel tracking conversion across the investment pipeline stages"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Deal funnel — conversion from intake to investment across the pipeline, with drop and long-term-follow lanes."
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <p class="kicker reveal text-ni-teal-deep">
-                    Spend &amp; forecasting
-                  </p>
-                  <div
-                    class="mt-5 grid gap-5 sm:grid-cols-2"
-                    data-reveal-group="scale"
-                  >
-                    <Plate
-                      src={niExpend}
-                      tone="niterra"
-                      parallax={-6}
-                      chrome
-                      alt="Niterra expenditure dashboard with spend versus budget broken down by domain"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Expenditure tracking — spend vs budget by domain, with a paid / forecasted split."
-                    />
-                    <Plate
-                      src={niAccuracy}
-                      tone="niterra"
-                      parallax={6}
-                      chrome
-                      alt="Niterra forecast-accuracy report comparing forecasted and actual spend per engagement"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Forecast accuracy — forecasted vs actual spend per engagement, scored by variance."
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <p class="kicker reveal text-ni-teal-deep">
-                    Board decks &amp; reporting
-                  </p>
-                  <div
-                    class="mt-5 grid gap-5 sm:grid-cols-2"
-                    data-reveal-group="scale"
-                  >
-                    <Plate
-                      src={niPresentation}
-                      tone="niterra"
-                      parallax={-6}
-                      chrome
-                      alt="Niterra presentation builder showing investment composition, a frozen portfolio snapshot and per-company sections, exported to PowerPoint"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Presentation builder — composition, frozen snapshots and per-company sections, exported to PPTX. The portfolio deck, in seconds."
-                    />
-                    <Plate
-                      src={niReports}
-                      tone="niterra"
-                      parallax={6}
-                      chrome
-                      alt="Niterra financial reports — a profit-and-loss table across quarters with balance-sheet, cash-flow and KPI tabs"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Financial reports — P&L, balance sheet, cash-flow and KPI tabs, per company."
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <!-- footer: attribution + demo disclaimer -->
-              <div
-                class="reveal border-ni-line mt-16 flex flex-col gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between lg:mt-24"
-              >
-                <div class="flex items-center gap-3">
-                  <Image
-                    src={niterraLogo}
-                    alt="Venture Lab, Niterra Group"
-                    width={40}
-                    height={40}
-                    class="border-ni-line rounded-[3px] border"
-                  />
-                  <span class="text-ni-ink font-mono text-[0.75rem]">
-                    Venture Lab · Niterra Group
-                  </span>
-                </div>
-                <p
-                  class="text-ni-ink-muted font-mono text-[0.72rem] tracking-[0.12em] uppercase"
-                >
-                  Screens from a public demo seeded with fictional data — no
-                  real portfolio data shown.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 04 · CRISÁLIDA — IN PROGRESS ============ -->
-    <section
-      data-folio="04"
-      data-title="In Progress — Crisálida"
-      class="relative mt-[var(--space-section)]"
-    >
-      <div class="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)]">
-        <div
-          class="border-rule panel-lit relative overflow-hidden rounded-[var(--panel-radius)] border"
-          style="box-shadow: var(--shadow-paper);"
-        >
-          <!-- ===== BAND 1 · warm-light masthead ===== -->
-          <div
-            class="bg-cs-paper text-cs-ink relative overflow-hidden pt-14 pb-16 lg:pt-20 lg:pb-24"
-          >
-            <!-- contained sage glow (clipped by overflow-hidden) -->
-            <div
-              aria-hidden="true"
-              data-drift
-              class="pointer-events-none absolute inset-x-0 top-0 z-0 h-[55vh]"
-              style="background: radial-gradient(48% 50% at 50% 0%, color-mix(in oklch, var(--color-cs-sage-bright) 16%, transparent), transparent 70%);"
-            >
-            </div>
-            <!-- faint clay glow, lower-right -->
-            <div
-              aria-hidden="true"
-              data-drift
-              class="pointer-events-none absolute right-0 -bottom-[10vh] z-0 h-[38vh] w-[50vw]"
-              style="background: radial-gradient(50% 50% at 80% 60%, color-mix(in oklch, var(--color-cs-clay) 8%, transparent), transparent 72%);"
-            >
-            </div>
-
-            <div class="relative z-10 px-[var(--gutter)]">
-              <header id="crisalida">
-                <p class="section-eyebrow reveal text-cs-sage">
-                  <span class="num" aria-hidden="true">04</span>What I'm
-                  building now · AI-first product, solo
-                </p>
-                <h2
-                  class="t-headline reveal text-cs-ink mt-3 text-[clamp(2rem,3.5vw+1rem,4.25rem)]"
-                >
-                  Crisálida
-                </h2>
-                <p
-                  class="t-emph reveal col-measure text-cs-ink mt-5 text-[clamp(1.4rem,1.4vw+1rem,2rem)] leading-snug"
-                >
-                  Brazil's independent healthcare professionals end their day
-                  with the notes still unwritten. I'm building the workspace
-                  where the AI writes the draft — and nothing is official until
-                  they sign.
-                </p>
-              </header>
-
-              <div class="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-12">
-                <p
-                  class="reveal text-cs-ink text-[1.0625rem] leading-relaxed lg:col-span-7"
-                >
-                  Crisálida puts a solo practice in one place — agenda, patients
-                  and clinical documents — with an assistant that actually works
-                  the workspace: it searches the record, drafts session notes
-                  and reports citing their sources, books appointments, and asks
-                  before it changes anything. Drafts open in an editor the
-                  professional owns; a signature makes a document official and
-                  locks it for good. Built in Portuguese for psychologists,
-                  speech therapists, physiotherapists and nutritionists.
-                </p>
-                <p
-                  class="reveal text-cs-ink-muted font-mono text-[0.8rem] leading-relaxed lg:col-span-5"
-                >
-                  <span class="text-cs-sage">stack</span> · SvelteKit · Svelte 5 ·
-                  TypeScript · Bun · Tailwind 4 · shadcn-svelte · Drizzle / Turso
-                  · TipTap 3 · jsPDF · custom auth (Argon2) · OpenTelemetry · deployed
-                  on Vercel<br /><br />
-                  <span class="text-cs-sage">ai</span> · Vercel AI SDK · OpenRouter
-                  (model-agnostic) · 12 tools · streaming · human-in-the-loop action
-                  cards · source citations
-                </p>
-              </div>
-
-              <!-- build bar: how it's built -->
-              <div class="mt-12 lg:mt-16">
-                <p class="kicker reveal text-cs-clay-deep">How it's built</p>
-                <div class="mt-5 grid gap-4 md:grid-cols-3" data-reveal-group>
-                  {
-                    csStats.map((s) => (
-                      <div
-                        class="reveal stat-tick border-cs-sage/20 bg-cs-card rounded-[3px] border p-5"
-                        style="--tick: var(--color-cs-clay); box-shadow: var(--shadow-paper);"
-                      >
-                        <p class="t-display text-cs-sage text-[clamp(1.5rem,1.2vw+1rem,1.9rem)] leading-[1.05]">
-                          {s.big}
-                        </p>
-                        <p class="text-cs-ink mt-3 font-mono text-[0.7rem] tracking-[0.12em] uppercase">
-                          {s.label}
-                        </p>
-                        <p class="text-cs-ink-muted mt-2 text-[0.9rem] leading-relaxed">
-                          {s.note}
-                        </p>
-                      </div>
-                    ))
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ===== BAND 2 · product gallery (same oat paper, hairline break) ===== -->
-          <div
-            class="bg-cs-paper text-cs-ink border-cs-line relative border-t pt-12 pb-[var(--space-section)] lg:pt-16"
-          >
-            <div class="px-[var(--gutter)]">
-              <div class="max-w-[60ch]">
-                <p class="kicker reveal text-cs-sage">Inside the workbench</p>
-                <p
-                  class="reveal text-cs-ink mt-3 text-[1.0625rem] leading-relaxed"
-                >
-                  One surface: the patient's record on the left, the document in
-                  the middle, the assistant docked on the right. The screens
-                  below are a demo workspace — the product itself speaks
-                  Portuguese.
-                </p>
-              </div>
-
-              <!-- hero pedestal -->
-              <div class="relative z-20 mt-8 lg:mt-12" data-pedestal>
-                <div
-                  aria-hidden="true"
-                  data-pedestal-glow
-                  class="pointer-events-none absolute -inset-x-6 -top-10 -bottom-10 z-0"
-                  style="background: radial-gradient(60% 55% at 50% 35%, color-mix(in oklch, var(--color-cs-sage-bright) 26%, transparent), transparent 70%); filter: blur(8px);"
-                >
-                </div>
-                <div class="relative z-10">
-                  <Plate
-                    src={csWorkbench}
-                    tone="crisalida"
-                    eager
-                    alt="Crisálida workbench — the patient context rail on the left, a signed insurance report in the document editor, and the AI assistant docked on the right"
-                    sizes="(min-width:1024px) 80vw, 92vw"
-                    widths={[768, 1280, 1920, 2560]}
-                    caption="The workbench — a signed insurance report beside the assistant that drafted it, with its sources cited from the record."
-                  />
-                </div>
-              </div>
-
-              <!-- featured: the signature moment (the one dark beat) -->
-              <div
-                class="mt-16 grid gap-8 lg:mt-24 lg:grid-cols-12 lg:items-center"
-              >
-                <div class="lg:col-span-8">
-                  <Plate
-                    src={csDraftDark}
-                    tone="crisalida"
-                    parallax={-4}
-                    alt="Crisálida draft view in the dark warm-loam theme — an AI-drafted school report open in the editor, awaiting the terracotta sign action"
-                    sizes="(min-width:1024px) 64vw, 92vw"
-                    widths={[768, 1280, 1920, 2560]}
-                    caption="The draft view in the dark “warm loam” theme — the one dark moment in a product designed to feel like a calm consulting room."
-                  />
-                </div>
-                <div class="lg:col-span-4">
-                  <p class="kicker reveal text-cs-clay-deep">
-                    The signature moment · draft → signed
-                  </p>
-                  <p
-                    class="reveal text-cs-ink mt-3 text-[1.0625rem] leading-relaxed"
-                  >
-                    A drafted school report waiting on the product's one
-                    irreversible action. Sign is the only loud button in the
-                    interface — everything else stays consulting-room calm.
-                  </p>
-                  <blockquote
-                    class="reveal border-cs-sage mt-6 flex gap-3 border-l-2 pl-4"
-                  >
-                    <DeliveredToken tone="sage" class="mt-1" />
-                    <p class="t-emph text-cs-ink text-[1.2rem] leading-snug">
-                      Live at crisalida.app — real auth, real agenda, a real AI
-                      loop with confirmations. Pre-launch, moving weekly.
-                      <span
-                        class="text-cs-ink-muted mt-2 block font-mono text-[0.75rem] not-italic"
-                      >
-                        The whole product — brand, UX, agent design, telemetry —
-                        from one pair of hands.
-                      </span>
-                    </p>
-                  </blockquote>
-                </div>
-              </div>
-
-              <!-- supporting modules -->
-              <div class="mt-16 space-y-14 lg:mt-24">
-                <div>
-                  <p class="kicker reveal text-cs-sage">
-                    The assistant, working the day
-                  </p>
-                  <p
-                    class="reveal col-measure text-cs-ink-muted mt-3 text-[0.95rem] leading-relaxed"
-                  >
-                    Not a chat bolted on — the same agent plans the day, flags
-                    pending notes, and drafts against the record.
-                  </p>
-                  <div
-                    class="mt-5 grid gap-5 sm:grid-cols-2"
-                    data-reveal-group="scale"
-                  >
-                    <Plate
-                      src={csAssistant}
-                      tone="crisalida"
-                      parallax={-6}
-                      chrome
-                      url="crisalida.app"
-                      href="https://crisalida.app"
-                      alt="Crisálida assistant chat planning the morning — reading the agenda and offering to prepare the day's documents"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Morning planning — the assistant reads the agenda, surfaces a session missing its note, and offers to prepare documents before the day starts."
-                    />
-                    <Plate
-                      src={csSigned}
-                      tone="crisalida"
-                      parallax={6}
-                      chrome
-                      url="crisalida.app"
-                      href="https://crisalida.app"
-                      alt="A signed report in Crisálida — sealed as immutable, with the sessions the AI drew from cited in the footer"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="A signed report — immutable, with its sources pinned to the footer: which sessions the AI drew from, on the record."
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <p class="kicker reveal text-cs-sage">
-                    Agenda &amp; patient records
-                  </p>
-                  <p
-                    class="reveal col-measure text-cs-ink-muted mt-3 text-[0.95rem] leading-relaxed"
-                  >
-                    The unglamorous foundation — scheduling and patient records
-                    — built first, so the AI has something true to draw from.
-                  </p>
-                  <div
-                    class="mt-5 grid gap-5 sm:grid-cols-2"
-                    data-reveal-group="scale"
-                  >
-                    <Plate
-                      src={csAgenda}
-                      tone="crisalida"
-                      parallax={-6}
-                      chrome
-                      url="crisalida.app"
-                      href="https://crisalida.app"
-                      alt="Crisálida weekly agenda with individual, couples and telemedicine sessions across the week"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="The weekly agenda — individual, couples and telemedicine sessions. The assistant can book into it; you confirm before it does."
-                    />
-                    <Plate
-                      src={csPatient}
-                      tone="crisalida"
-                      parallax={6}
-                      chrome
-                      url="crisalida.app"
-                      href="https://crisalida.app"
-                      alt="Crisálida patient record — clinical picture, health-plan details and the patient's documents in one view"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="The patient record — clinical picture, health-plan details and every artifact, one click from the workbench."
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <p class="kicker reveal text-cs-sage">Calm by design</p>
-                  <p
-                    class="reveal col-measure text-cs-ink-muted mt-3 text-[0.95rem] leading-relaxed"
-                  >
-                    Templates set the structure the AI writes into, and the day
-                    opens on what's unfinished — not on a dashboard.
-                  </p>
-                  <div
-                    class="mt-5 grid gap-5 sm:grid-cols-2"
-                    data-reveal-group="scale"
-                  >
-                    <Plate
-                      src={csToday}
-                      tone="crisalida"
-                      parallax={-6}
-                      chrome
-                      url="crisalida.app"
-                      href="https://crisalida.app"
-                      alt="Crisálida today view — the day's sessions with the notes still pending, ready to be drafted"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Today — the day's sessions and the notes still unwritten. The workbench opens on what needs a signature, not on vanity metrics."
-                    />
-                    <Plate
-                      src={csTemplates}
-                      tone="crisalida"
-                      parallax={6}
-                      chrome
-                      url="crisalida.app"
-                      href="https://crisalida.app"
-                      alt="Crisálida templates — reusable document templates with ordered sections and style guidance"
-                      sizes="(min-width:1024px) 39vw, 92vw"
-                      widths={[480, 768, 1080, 1280]}
-                      caption="Templates — reusable document recipes with ordered sections. Import an old report and the AI turns it into a template."
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <!-- footer: attribution + status disclaimer -->
-              <div
-                class="reveal border-cs-line mt-16 flex flex-col gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between lg:mt-24"
-              >
-                <div class="flex items-center gap-3">
-                  <!-- Crisálida mark: two petals closing into a cocoon, clay tip emerging -->
-                  <svg
-                    viewBox="15 1 34 54"
-                    width="18"
-                    height="28"
-                    aria-hidden="true"
-                    class="shrink-0"
-                  >
-                    <path
-                      d="M32 54 C 20 46, 16 32, 22 16 C 32 24, 36 40, 32 54 Z"
-                      fill="var(--color-cs-sage)"
-                    >
-                    </path>
-                    <path
-                      d="M32 54 C 44 46, 48 32, 42 16 C 32 24, 28 40, 32 54 Z"
-                      fill="color-mix(in oklab, var(--color-cs-sage) 62%, var(--color-cs-paper))"
-                    >
-                    </path>
-                    <path
-                      d="M32 22 C 29 15, 30 9, 34 3 C 37 9, 36 16, 32 22 Z"
-                      fill="var(--color-cs-clay)"
-                    >
-                    </path>
+  <nav id="course-nav" aria-label="Course">
+    <ol id="course-list" popover>
+      <li class="legs" aria-hidden="true" style={`--stops:${stops.length}`}>
+        <svg viewBox={`0 0 1 ${stops.length}`} preserveAspectRatio="none">
+          {
+            stops
+              .slice(1)
+              .map((stop, i) => (
+                <line
+                  x1={stops[i]?.x}
+                  y1={i + 0.5}
+                  x2={stop.x}
+                  y2={i + 1.5}
+                  vector-effect="non-scaling-stroke"
+                />
+              ))
+          }
+        </svg>
+      </li>
+      {
+        stops.map((stop, i) => (
+          <li>
+            <a href={`#${stop.id}`} style={`--x:${stop.x}`}>
+              <b>
+                {i === 0 && (
+                  <svg viewBox="-12 -12 24 24" aria-hidden="true">
+                    <path d="M0-9 9 7H-9Z" />
                   </svg>
-                  <a
-                    href="https://crisalida.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-cs-ink font-mono text-[0.75rem] underline-offset-2 hover:underline"
-                  >
-                    Crisálida · crisalida.app
-                  </a>
-                </div>
-                <p
-                  class="text-cs-ink-muted font-mono text-[0.72rem] tracking-[0.12em] uppercase"
-                >
-                  Demo workspace with fictional patients — no real clinical data
-                  shown · pre-launch, in active development.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+                )}
+                {i > 0 && i < stops.length - 1 && i}
+                {i === stops.length - 1 && (
+                  <svg viewBox="-12 -12 24 24" aria-hidden="true">
+                    <circle r="6" />
+                  </svg>
+                )}
+              </b>
+              <span>{stop.name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="bar">
+      <button type="button" popovertarget="course-list">
+        <b id="course-here-mark">
+          <svg viewBox="-12 -12 24 24" aria-hidden="true">
+            <path d="M0-9 9 7H-9Z"></path>
+          </svg>
+        </b>
+        <span id="course-here">The course</span>
+        <svg class="open" viewBox="-12 -12 24 24" aria-hidden="true">
+          <path d="M-6 3 0-3 6 3"></path>
+        </svg>
+      </button>
+      <a id="course-back" aria-label="Previous stop" hidden>
+        <svg viewBox="-12 -12 24 24" aria-hidden="true">
+          <path d="M0 8V-7M-6-1 0-7 6-1"></path>
+        </svg>
+      </a>
+      <a id="course-next" aria-label="Next stop" hidden>
+        <svg viewBox="-12 -12 24 24" aria-hidden="true">
+          <path d="M0-8V7M-6 1 0 7 6 1"></path>
+        </svg>
+      </a>
+    </div>
+  </nav>
 
-    <!-- ============ 05 · TWO PRODUCTS, ONE BUILDER ============ -->
-    <section
-      data-folio="05"
-      data-title="Two Commercial Products"
-      class="mt-[var(--space-section)]"
-    >
-      <SectionHeader
-        folio="05"
-        kicker="Shipped Solo / Two Commercial Products"
-        id="proof"
-      />
-      <h2 class="visually-hidden">Two commercial products, shipped solo</h2>
-
-      <div class="mt-10 lg:mt-14">
-        <div
-          class="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)]"
-        >
-          <div
-            class="border-rule panel-lit relative overflow-hidden rounded-[var(--panel-radius)] border"
-            style="box-shadow: var(--shadow-paper);"
-          >
-            <div class="grid lg:grid-cols-2 lg:items-stretch">
-              <!-- 04A writequit (dark) -->
-              <div
-                class="bg-wq-ground text-wq-text lg:border-wq-frame relative lg:border-r"
-                data-reveal-group="left"
-              >
-                <div class="px-[var(--gutter)] py-12 lg:py-16">
-                  <p class="kicker reveal text-wq-lime">
-                    Shipped Solo / Developer Tool
-                  </p>
-                  <h3
-                    class="t-headline reveal text-wq-text mt-3 text-[clamp(1.9rem,2.6vw+1rem,3rem)]"
-                  >
-                    writequit.dev
-                  </h3>
-                  <p
-                    class="reveal text-wq-text/85 mt-4 max-w-[48ch] text-[1.0625rem] leading-relaxed"
-                  >
-                    Freelance developers juggle tasks, time, and invoices across
-                    three disconnected tools — and lose the thread.
-                  </p>
-
-                  <ul
-                    class="reveal text-wq-text/90 mt-6 space-y-3 font-mono text-[0.85rem] leading-relaxed"
-                  >
-                    <li class="flex gap-3">
-                      <span class="text-wq-lime" aria-hidden="true">[*]</span>
-                      <span>
-                        A full commercial SaaS — task manager, time tracker,
-                        invoice generator — in one terminal-native tool with vim
-                        keybindings and markdown tasks.
-                      </span>
-                    </li>
-                    <li class="flex gap-3">
-                      <span class="text-wq-lime" aria-hidden="true">[*]</span>
-                      <span>
-                        Auth (WorkOS), invoice generation (jsPDF), real-time
-                        chat and shared client boards (Convex), password-gated
-                        permissioned sharing.
-                      </span>
-                    </li>
-                    <li class="flex gap-3">
-                      <span class="text-wq-lime" aria-hidden="true">[*]</span>
-                      <span>
-                        The product design, the opinionated UX, and the
-                        marketing voice — not just the code.
-                      </span>
-                    </li>
-                    <li class="flex gap-3">
-                      <span class="text-wq-lime" aria-hidden="true">[*]</span>
-                      <span>
-                        SvelteKit 5 · Convex · Tailwind 4 · deployed on Vercel.
-                      </span>
-                    </li>
-                  </ul>
-
-                  <div class="mt-9 space-y-5">
-                    <Plate
-                      parallax={-3}
-                      src={wqBoard}
-                      alt="writequit task board: markdown tasks, a running timer, and status filters in one terminal-style view"
-                      tone="dark"
-                      chrome
-                      url="writequit.dev"
-                      href="https://writequit.dev"
-                      sizes="(min-width:1024px) 42vw, 92vw"
-                      caption="The board freelancers live in: markdown tasks, running timer, status filters. “manage work, not a workspace.”"
-                    />
-                    <div class="grid gap-5 sm:grid-cols-2">
-                      <Plate
-                        src={wqTime}
-                        alt="writequit time-tracking sessions with a live running timer"
-                        tone="dark"
-                        chrome
-                        url="writequit.dev"
-                        href="https://writequit.dev"
-                        caption="Time tracking with live running timers — part of the same tool, not a second app. “tasks. time. invoices.”"
-                      />
-                      <Plate
-                        src={wqInvoice}
-                        alt="writequit invoices generated as PDFs"
-                        tone="dark"
-                        chrome
-                        url="writequit.dev"
-                        href="https://writequit.dev"
-                        caption="jsPDF invoice generation — billing built into the same tool, not bolted on."
-                      />
-                    </div>
-                    <Plate
-                      parallax={-3}
-                      src={wqBoardAdmin}
-                      alt="writequit shared client board management with a share URL, password, and a live chat panel"
-                      tone="dark"
-                      chrome
-                      url="writequit.dev"
-                      href="https://writequit.dev"
-                      caption="Password-protected client boards with live chat (Convex) — permissioned sharing, real-time."
-                    />
-                    <Plate
-                      src={wqClient}
-                      alt="the public client view of a writequit shared board, unlocked, with live chat"
-                      tone="dark"
-                      chrome
-                      url="writequit.dev"
-                      href="https://writequit.dev"
-                      class="sm:max-w-[82%]"
-                      caption="What the client sees: a password-unlocked board with live chat — the sharing surface, from the other side."
-                    />
-                  </div>
-
-                  <!-- live status bar (Alpine; functional timer) -->
-                  <div
-                    x-data="wqTimer"
-                    class="border-wq-frame text-wq-text/80 mt-9 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4 font-mono text-[0.8rem]"
-                  >
-                    <span class="flex items-center gap-2">
-                      <span
-                        class="bg-accent h-2 w-2 rounded-full"
-                        aria-hidden="true"
-                      >
-                      </span>REC
-                    </span>
-                    <span class="text-wq-lime" x-text="display">00:48:21</span>
-                    <span class="text-wq-text/50">:stop</span>
-                  </div>
-
-                  <blockquote
-                    class="reveal border-wq-lime mt-9 flex gap-3 border-l-2 pl-4"
-                  >
-                    <DeliveredToken tone="lime" class="mt-1" />
-                    <p class="t-emph text-wq-text text-[1.3rem] leading-snug">
-                      A complete, billable product — auth to invoice to live
-                      client collaboration — shipped end-to-end by one builder.
-                      <span
-                        class="text-wq-text/55 mt-2 block font-mono text-[0.75rem] not-italic"
-                      >
-                        The tool I run my own client work through — how clients
-                        receive invoices and watch progress.
-                      </span>
-                    </p>
-                  </blockquote>
-
-                  <p
-                    class="reveal text-wq-lime/80 mt-6 font-mono text-[0.72rem] tracking-[0.12em] uppercase"
-                  >
-                    a tool, not a lifestyle · write. quit. ship. · for
-                    developers who'd rather ship than organize
-                  </p>
-                </div>
-              </div>
-
-              <!-- 04B pondera (light) -->
-              <div
-                class="bg-pondera-paper border-pondera-navy/15 lg:border-pondera-navy/35 border-t px-[var(--gutter)] py-12 lg:border-t-0 lg:border-l-2 lg:py-16"
-                data-reveal-group="right"
-              >
-                <p class="kicker reveal text-pondera-navy">
-                  Shipped Solo / Consumer Product
-                </p>
-                <h3
-                  class="t-headline reveal text-pondera-ink mt-3 text-[clamp(1.9rem,2.6vw+1rem,3rem)]"
-                >
-                  pondera.casa
-                </h3>
-                <p
-                  class="t-emph reveal text-pondera-navy mt-4 text-[clamp(1.4rem,1.4vw+1rem,1.9rem)] leading-snug"
-                >
-                  Choose the right house — without getting lost along the way.
-                </p>
-
-                <p
-                  class="reveal text-pondera-ink mt-6 max-w-[50ch] text-[1.0625rem] leading-relaxed"
-                >
-                  Choosing a property means drowning in tabs and gut feeling.
-                  pondera turns a pasted listing URL into a structured decision
-                  — real scraping and LLM extraction, not a chat box — then
-                  curates, compares, and ranks.
-                </p>
-                <p
-                  class="reveal text-pondera-ink mt-3 font-mono text-[0.75rem] tracking-[0.04em]"
-                >
-                  Next.js 16 · React 19 · Convex · OpenRouter (gpt-4o-mini)
-                </p>
-
-                <ol class="mt-9 space-y-9">
-                  <li class="reveal grid grid-cols-[auto_1fr] gap-4">
-                    <span
-                      class="text-pondera-navy font-mono text-2xl leading-none"
-                      aria-hidden="true"
-                    >
-                      01
-                    </span>
-                    <div>
-                      <p class="font-mono text-sm">
-                        <span class="text-pondera-navy font-medium">Paste</span>
-                      </p>
-                      <Plate
-                        parallax={3}
-                        src={poCole}
-                        alt="pondera property detail: AI-extracted price, area and neighborhood with a pros, cons and watch-outs card"
-                        chrome
-                        url="pondera.casa"
-                        href="https://pondera.casa"
-                        class="mt-3"
-                        captionClass="text-pondera-ink"
-                        caption="Paste a link; AI extracts price, area, photos and a pros / cons / watch-outs card. No data entry."
-                      />
-                    </div>
-                  </li>
-                  <li class="reveal grid grid-cols-[auto_1fr] gap-4">
-                    <span
-                      class="text-pondera-navy font-mono text-2xl leading-none"
-                      aria-hidden="true"
-                    >
-                      02
-                    </span>
-                    <div>
-                      <p class="font-mono text-sm">
-                        <span class="text-pondera-navy font-medium">Score</span>
-                      </p>
-                      <Plate
-                        src={poPontue}
-                        alt="pondera gallery with per-property ratings, favorites and portfolio stats"
-                        chrome
-                        url="pondera.casa"
-                        href="https://pondera.casa"
-                        class="mt-3"
-                        captionClass="text-pondera-ink"
-                        caption="Score each property on a checklist; portfolio stats update as you go."
-                      />
-                    </div>
-                  </li>
-                  <li class="reveal grid grid-cols-[auto_1fr] gap-4">
-                    <span
-                      class="text-pondera-navy font-mono text-2xl leading-none"
-                      aria-hidden="true"
-                    >
-                      03
-                    </span>
-                    <div>
-                      <p class="font-mono text-sm">
-                        <span class="text-pondera-navy font-medium">
-                          Compare
-                        </span>
-                      </p>
-                      <Plate
-                        parallax={3}
-                        src={poCompare}
-                        alt="pondera side-by-side comparison table with the best value per criterion highlighted in gold"
-                        chrome
-                        url="pondera.casa"
-                        href="https://pondera.casa"
-                        class="mt-3"
-                        captionClass="text-pondera-ink"
-                      >
-                        <span slot="caption">
-                          A side-by-side table with <span
-                            class="text-pondera-gold font-semibold"
-                          >
-                            best value per criterion highlighted in gold
-                          </span>.
-                        </span>
-                      </Plate>
-                    </div>
-                  </li>
-                  <li class="reveal grid grid-cols-[auto_1fr] gap-4">
-                    <span
-                      class="text-pondera-navy font-mono text-2xl leading-none"
-                      aria-hidden="true"
-                    >
-                      04
-                    </span>
-                    <div>
-                      <p class="font-mono text-sm">
-                        <span class="text-pondera-navy font-medium">
-                          Decide
-                        </span>
-                      </p>
-                      <Plate
-                        src={poDecida}
-                        alt="pondera AI recommendation ranking that explains each position in plain language"
-                        chrome
-                        url="pondera.casa"
-                        href="https://pondera.casa"
-                        class="mt-3"
-                        captionClass="text-pondera-ink"
-                        caption="AI ranks the options and explains each position in plain language. You decide."
-                      />
-                    </div>
-                  </li>
-                </ol>
-
-                <blockquote
-                  class="reveal border-pondera-navy mt-9 flex gap-3 border-l-2 pl-4"
-                >
-                  <DeliveredToken tone="accent" class="mt-1" />
-                  <p class="t-emph text-pondera-ink text-[1.3rem] leading-snug">
-                    Real AI work — scraping, extraction, curation, ranking —
-                    wrapped in a polished consumer product and its marketing
-                    site, shipped end-to-end.
-                    <span
-                      class="text-pondera-ink mt-2 block font-mono text-[0.75rem] not-italic"
-                    >
-                      Live and public at pondera.casa — real scraping and LLM
-                      extraction, not a demo.
-                    </span>
-                  </p>
-                </blockquote>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 06 · FLORA / SANTOS LAB ============ -->
-    <section
-      data-folio="06"
-      data-title="Flora — Santos Lab"
-      class="mt-[var(--space-section)]"
-    >
-      <SectionHeader
-        folio="06"
-        kicker="Selected Work / Precision-Ag Platform · Web + Mobile"
-        title="Flora — Santos Lab"
-        id="flora"
-      />
-      <div class="wrap mt-8">
-        <p
-          class="reveal text-ink max-w-[62ch] text-[1.0625rem] leading-relaxed"
-        >
-          Agronomists needed drone, satellite, and field data fused into
-          something they could read on a map — and capture offline in the field.
-          I built the React/TypeScript platform (Leaflet + Turf.js) and an
-          offline-first React Native field app, and grew from developer into
-          Tech Lead of five.
-        </p>
-
-        <div class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div class="lg:col-span-8">
-            <Plate
-              parallax={-5}
-              src={flMapa}
-              alt="Flora interactive map fusing drone, satellite and field data with geospatial analysis"
-              chrome
-              url="app.flora"
-              sizes="(min-width:1024px) 60vw, 92vw"
-              widths={[640, 1024, 1440, 1920]}
-              caption="Drone, satellite and field data on one interactive map (Leaflet + Turf.js geospatial analysis)."
-            />
-          </div>
-          <div class="lg:col-span-4 lg:pt-10">
-            <PhoneFrame
-              parallax={7}
-              reveal="scale"
-              src={flApp}
-              alt="Flora offline-first React Native field-collection app showing a selected farm"
-              caption="Offline-first React Native field app — the same platform, collected where there's no signal."
-            />
-          </div>
-        </div>
-
-        <div class="mt-6 grid gap-6 sm:grid-cols-2" data-reveal-group="scale">
-          <Plate
-            src={flDash}
-            alt="Flora analytics dashboard with custom charts turning geospatial data into decisions"
-            chrome
-            url="app.flora"
-            widths={[480, 768, 1080, 1440]}
-            caption="Analytics dashboards and custom charts turning raw geospatial data into decisions."
-          />
-          <Plate
-            src={flMapaF}
-            alt="Flora filtered map with analysis layers"
-            chrome
-            url="app.flora"
-            widths={[480, 768, 1080, 1440]}
-            caption="Filtered map + analysis layers — 100+ farms and thousands of hectares, used by ~20 agronomists."
-          />
-        </div>
-
-        <blockquote
-          class="reveal border-accent mt-8 flex gap-3 border-l-2 pl-4"
-        >
-          <DeliveredToken class="mt-1" />
-          <p class="t-emph text-ink max-w-[60ch] text-[1.3rem] leading-snug">
-            A web + mobile platform that put multi-source geospatial data in one
-            place — and the case where I went from building to leading the
-            build, developer to Tech Lead of 5.
-          </p>
-        </blockquote>
-      </div>
-    </section>
-
-    <!-- ============ 07 · PUBLIC-FACING WORK ============ -->
-    <section
-      data-folio="07"
-      data-title="Systems Behind the Screens"
-      class="mt-[var(--space-section)]"
-    >
-      <SectionHeader
-        folio="07"
-        kicker="Selected Work / Systems Behind the Screens"
-        title="The systems users never see"
-        id="systems"
-      />
-      <div
-        class="wrap mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12"
-        data-reveal-group
+  <div class="compass" aria-hidden="true">
+    <svg id="course-needle" viewBox="-20 -20 40 40">
+      <path d="M0-17 5 0H-5Z" fill="var(--course)"></path>
+      <path
+        d="M0 17 5 0H-5Z"
+        fill="#fff"
+        stroke="var(--ink)"
+        stroke-width="1.4"
       >
-        <div class="space-y-6 lg:col-span-7">
-          <p
-            class="reveal text-ink max-w-[56ch] text-[1.0625rem] leading-relaxed"
-          >
-            HomeOptions' real engine was internal. For a call-center sales
-            operation I owned a custom SvelteKit CRM wired into Twilio's call
-            center, an AI-assisted call-handoff tool, and a Go/HTMX compliance &
-            debt-settlement platform — the systems that don't screenshot well
-            but run the business.
-          </p>
-        </div>
-        <div class="lg:col-span-5">
-          <blockquote class="reveal rule-draw-v flex gap-3 pl-4">
-            <DeliveredToken class="mt-1" />
-            <p class="t-emph text-ink text-[1.4rem] leading-snug">
-              “Three internal systems for a call-center operation — CRM, AI
-              call-handoff, and a compliance/debt-settlement platform — owned
-              end-to-end.”
-            </p>
-          </blockquote>
-          <p
-            class="reveal text-ink mt-4 font-mono text-[0.82rem] leading-relaxed"
-          >
-            <span class="text-ink-muted">
-              ~15 agents lived in it 6+ hours a day, every day the call center
-              ran.
-            </span>
-          </p>
-        </div>
+      </path>
+    </svg>
+  </div>
+
+  <main>
+    <header class="start" id="start" data-station>
+      <div class="title-block">
+        <p class="name">{profile.name}</p>
+        <h1>
+          <span>{headline_ask}</span>
+          <span>{headline_answer}</span>
+        </h1>
+        <p class="intro">{profile.intro}</p>
       </div>
 
-      <div class="wrap mt-14">
-        <p class="kicker reveal text-accent">Public-facing work</p>
-        <div
-          class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-          data-reveal-group="scale"
-        >
-          <Plate
-            src={hoPortal}
-            alt="HomeOptions public user portal rebuilt on Next.js server-side rendering"
-            chrome
-            url="homeoptions.com"
-            sizes="(min-width:1024px) 30vw, 92vw"
-            caption="HomeOptions portal: rebuilt React SPA → Next.js SSR for performance and SEO — funnels that processed 50k+ leads."
-          />
-          <Plate
-            src={hoBlog}
-            alt="HomeOptions blog and content surface built on server-side rendering"
-            chrome
-            url="homeoptions.com/blog"
-            sizes="(min-width:1024px) 30vw, 92vw"
-            caption="Content/blog on the same SSR foundation — SEO-driven entry points feeding the funnel."
-          />
-          <Plate
-            src={liftPortal}
-            alt="Liftup public portal and ad-campaign landing page"
-            chrome
-            url="liftup"
-            sizes="(min-width:1024px) 30vw, 92vw"
-            caption="Liftup portals & ad-campaign landing pages — an MVP built to pitch for seed funding."
-          />
-        </div>
+      <div class="descriptions">
+        <p class="descriptions-title">The course</p>
+        <ol>
+          {
+            projects.map((project, i) => (
+              <li>
+                <a href={`#${project.key}`}>
+                  <b>{i + 1}</b>
+                  <span>{project.name}</span>
+                  <small>{project.years}</small>
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href="#finish">
+              <b>
+                <svg viewBox="-12 -12 24 24" aria-hidden="true">
+                  <circle r="10"></circle>
+                  <circle r="6"></circle>
+                </svg>
+              </b>
+              <span>Finish</span>
+              <small>Get in touch</small>
+            </a>
+          </li>
+        </ol>
       </div>
-    </section>
+    </header>
 
-    <!-- ============ 08 · RANGE / BUILD FOR FUN ============ -->
-    <section
-      data-folio="08"
-      data-title="Built for the Love of It"
-      class="mt-[var(--space-section)]"
-    >
-      <SectionHeader
-        folio="08"
-        kicker="Back Matter / Built for the Love of It"
-        id="range"
-      />
-      <div class="wrap mt-6">
-        <p class="reveal col-measure text-ink leading-relaxed">
-          When the work's done, I still build. A sampling of things made for the
-          love of it — small games, starter templates, sprites and code, all
-          mine.
-        </p>
-        <div
-          class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-          data-reveal-group="scale"
-          data-reveal-duration="0.55"
-        >
-          <Plate
-            src={gameTitle}
-            alt="Stupid Spider game title screen, built in Rust with the Bevy engine"
-            sizes="(min-width:1024px) 30vw, 92vw"
-            caption="Stupid Spider — a game built ground-up in Rust + Bevy: sprites, original music, and code, all mine."
-            chrome
-            url="king-cod.itch.io/stupid-spooder-game"
-            href="https://king-cod.itch.io/stupid-spooder-game"
-          />
-          <Plate
-            src={gameIG}
-            alt="Stupid Spider gameplay screenshot"
-            sizes="(min-width:1024px) 30vw, 92vw"
-            chrome
-            url="king-cod.itch.io/stupid-spooder-game"
-            href="https://king-cod.itch.io/stupid-spooder-game"
-          />
-          <Plate
-            src={goHtmx}
-            alt="Go + HTMX starter template"
-            sizes="(min-width:1024px) 30vw, 92vw"
-            caption="Go + HTMX starter template — shared for other builders."
-            chrome
-            url="github.com/FelipeAfonso/go-htmx-starter"
-            href="https://github.com/FelipeAfonso/go-htmx-starter"
-          />
-          <Plate
-            src={sudoTitle}
-            alt="Sudokouija title screen — pixel-art sun and moon framing the menu, built in LÖVE for Scream Jam 2025"
-            sizes="(min-width:1024px) 30vw, 92vw"
-            caption="Sudokouija — a horror sudoku built in LÖVE for Scream Jam 2025: solve the board before the timer runs out. Sprites and code by hand, no generative AI."
-            chrome
-            url="king-cod.itch.io/sudokouija"
-            href="https://king-cod.itch.io/sudokouija"
-          />
-          <Plate
-            src={sudoBoard}
-            alt="Sudokouija gameplay — a sepia pixel-art sudoku board with a countdown timer and a number pad"
-            sizes="(min-width:1024px) 30vw, 92vw"
-            chrome
-            url="king-cod.itch.io/sudokouija"
-            href="https://king-cod.itch.io/sudokouija"
-          />
-          <Plate
-            src={gleamHtmx}
-            alt="HTMX starter template for the Gleam functional language"
-            sizes="(min-width:1024px) 30vw, 92vw"
-            caption="HTMX starter for the Gleam functional language — range across stacks."
-            chrome
-            url="github.com/FelipeAfonso/gleam_htmx_tw"
-            href="https://github.com/FelipeAfonso/gleam_htmx_tw"
-          />
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 09 · COLOPHON / CONTACT ============ -->
-    <section
-      data-folio="09"
-      data-title="Colophon"
-      class="mt-[var(--space-section)] pb-16"
-    >
-      <div class="wrap">
-        <div class="rule-draw bg-rule h-px w-full"></div>
-        <div
-          class="reveal text-ink mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[0.72rem] tracking-[0.1em] uppercase"
-          data-ticker
-        >
-          <span>~9 yrs shipping software</span>
-          <span class="text-rule" aria-hidden="true">·</span>
-          <span>full-stack across many stacks</span>
-          <span class="text-rule" aria-hidden="true">·</span>
-          <span>M.Sc. CS — cross-platform dev research</span>
-          <span class="text-rule" aria-hidden="true">·</span>
-          <span>former Tech Lead of 5</span>
-          <span class="text-rule" aria-hidden="true">·</span>
-          <span>solo delivery, end-to-end</span>
-        </div>
-
-        <div class="mt-14 grid gap-8 lg:grid-cols-2 lg:items-end">
-          <div>
-            <p
-              class="t-headline reveal text-ink text-[clamp(1.7rem,2.6vw+1rem,2.75rem)]"
-            >
-              Have a problem that needs an owner, not a committee?
-            </p>
-            <p class="reveal text-ink mt-4 max-w-[46ch] leading-relaxed">
-              Send me the messy version — I'll come back with where I'd start.
-            </p>
+    {
+      projects.map((project, i) => (
+        <article class="sheet" id={project.key} data-station>
+          <header>
+            <b>{i + 1}</b>
+            <div>
+              <h2>{project.name}</h2>
+              <p>
+                {project.role}. {project.years}.
+              </p>
+            </div>
+          </header>
+          <div class="sheet-body">
+            <h3>{project.headline}</h3>
+            <p>{project.body}</p>
           </div>
-          <div
-            class="reveal flex flex-col gap-3 font-mono text-sm lg:items-end lg:text-right"
-          >
-            <a class="ed-link" href="mailto:fmunhozafonso@gmail.com">
-              fmunhozafonso@gmail.com
-            </a>
-            <a class="ed-link" href="https://github.com/FelipeAfonso">
-              github.com/FelipeAfonso
-            </a>
-            <a class="ed-link" href="https://www.linkedin.com/in/felipe-afonso">
-              linkedin.com/in/felipe-afonso
-            </a>
-            <a class="ed-link" href="/resume.pdf">
-              /resume.pdf — the full record
-            </a>
+          <dl data-count={project.facts.length}>
+            {project.facts.map((fact) => (
+              <div>
+                <dt>
+                  {fact.href ? (
+                    <a href={fact.href} target="_blank" rel="noopener">
+                      {fact.value}
+                    </a>
+                  ) : (
+                    fact.value
+                  )}
+                </dt>
+                <dd>{fact.label}</dd>
+              </div>
+            ))}
+          </dl>
+          <div class="shots">
+            {project.shots.map((shot) => (
+              <Image
+                src={shot.src}
+                alt={shot.alt}
+                widths={[480, 720, 1200]}
+                sizes="(min-width: 900px) 600px, 92vw"
+              />
+            ))}
           </div>
-        </div>
+          <footer>
+            <p>{project.stack.join(", ")}</p>
+            {project.note && <p>{project.note}</p>}
+            {project.links && (
+              <p class="links">
+                {project.links.map((link) => (
+                  <a href={link.href} target="_blank" rel="noopener">
+                    {link.label}
+                  </a>
+                ))}
+              </p>
+            )}
+          </footer>
+        </article>
+      ))
+    }
 
-        <p class="text-ink-muted mt-20 font-mono text-[0.7rem]">
-          Felipe Afonso — Field Notes · A product team of one
-        </p>
-      </div>
+    <section class="sheet finish" id="finish" data-station>
+      <h2>{profile.close}</h2>
+      <p>{profile.close_note}</p>
+      <a class="write" href={`mailto:${profile.email}`}>Write to me</a>
+      <p class="method">{profile.method}</p>
+      <ul>
+        <li><a href={profile.github}>GitHub</a></li>
+        <li><a href={profile.linkedin}>LinkedIn</a></li>
+        <li><a href="/resume.pdf">Résumé</a></li>
+      </ul>
+      <p class="fine">
+        {profile.degree}. {profile.place}.
+      </p>
     </section>
   </main>
-
-  <script>
-    // Functional writequit status-bar timer (Alpine)
-    document.addEventListener("alpine:init", () => {
-      const A = (window as any).Alpine;
-      if (!A) return;
-      A.data("wqTimer", () => ({
-        secs: 2901,
-        display: "00:48:21",
-        fmt(s: number) {
-          const p = (n: number) => String(n).padStart(2, "0");
-          return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
-        },
-        init() {
-          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-            return;
-          window.setInterval(() => {
-            this.secs += 1;
-            this.display = this.fmt(this.secs);
-          }, 1000);
-        },
-      }));
-    });
-  </script>
-
-  <script>
-    // GSAP scroll choreography + running-head section indicator
-    import "../scripts/motion";
-  </script>
 </Layout>
+
+<script>
+  import { start_course } from "../scripts/course";
+  start_course();
+</script>
+
+<style>
+  :global(html) {
+    scroll-padding-top: 12vh;
+  }
+  :global(body) {
+    overflow-x: clip;
+  }
+
+  #course-map {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    max-width: none;
+  }
+  main {
+    position: relative;
+  }
+
+  .start {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: clamp(20px, 3.4vw, 52px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 40px;
+    align-items: start;
+  }
+  /* Map lettering: black with a white knock-out so it reads over terrain. */
+  .title-block {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 14px #fff;
+    stroke-linejoin: round;
+  }
+  .name {
+    font-weight: 700;
+    font-size: 1.375rem;
+    -webkit-text-stroke-width: 8px;
+  }
+  h1 {
+    margin-top: clamp(16px, 5vh, 56px);
+    font-size: clamp(2.9rem, 7.6vw, 7.6rem);
+    line-height: 0.93;
+    letter-spacing: -0.045em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  h1 span {
+    display: block;
+  }
+  h1 span + span {
+    color: var(--course);
+  }
+  .intro {
+    margin-top: 28px;
+    max-width: 34ch;
+    text-wrap: pretty;
+    font-size: 1.3rem;
+    line-height: 1.35;
+    font-weight: 500;
+    -webkit-text-stroke-width: 7px;
+  }
+
+  .descriptions {
+    width: 300px;
+    background: var(--paper);
+    border: var(--line);
+  }
+  .descriptions-title {
+    padding: 10px 14px;
+    font-weight: 700;
+    text-align: center;
+    border-bottom: 3px solid var(--ink);
+  }
+  .descriptions a {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink);
+  }
+  .descriptions li:nth-child(3n) a {
+    border-bottom-width: 3px;
+  }
+  .descriptions li:last-child a {
+    border-bottom: 0;
+  }
+  .descriptions b {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    border-right: 1px solid var(--ink);
+    color: var(--course);
+  }
+  .descriptions b svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .descriptions span {
+    padding-left: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .descriptions small {
+    padding: 0 12px;
+    font-size: 0.8125rem;
+  }
+  .descriptions a:hover {
+    background: var(--course);
+    color: #fff;
+  }
+  .descriptions a:hover b {
+    color: #fff;
+  }
+
+  .sheet {
+    width: min(600px, 46vw);
+    margin: 62vh clamp(20px, 5vw, 88px) 0 auto;
+    background: var(--paper);
+    border: var(--line);
+  }
+  .sheet > header {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    border-bottom: 3px solid var(--ink);
+  }
+  .sheet > header b {
+    display: grid;
+    place-items: center;
+    font-size: 2.5rem;
+    line-height: 1;
+    color: var(--course);
+    border-right: 1px solid var(--ink);
+  }
+  .sheet > header div {
+    padding: 12px 20px 13px;
+  }
+  .sheet h2 {
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .sheet > header p {
+    font-size: 0.9375rem;
+  }
+  .sheet-body {
+    padding: 26px 24px 28px;
+  }
+  .sheet h3 {
+    font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .sheet-body p {
+    margin-top: 16px;
+    max-width: 58ch;
+    text-wrap: pretty;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: 1px solid var(--ink);
+  }
+  dl[data-count="2"] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  dl div {
+    position: relative;
+    padding: 14px 10px 16px 24px;
+  }
+  dl div + div {
+    border-left: 1px solid var(--ink);
+    padding-left: 16px;
+  }
+  dt {
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    color: var(--course);
+    white-space: nowrap;
+  }
+  /* A linked highlight is clickable across its whole cell. */
+  dt a {
+    color: inherit;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  dt a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  dt a:focus-visible {
+    outline: none;
+  }
+  dt a:focus-visible::after {
+    outline: 3px solid var(--course);
+    outline-offset: -5px;
+  }
+  dd {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .shots {
+    display: grid;
+  }
+  .shots img {
+    width: 100%;
+    border-bottom: 1px solid var(--ink);
+  }
+  .sheet footer {
+    padding: 16px 24px 18px;
+    font-size: 0.9375rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 8px;
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+  .links a,
+  .finish li a {
+    color: var(--course);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .finish {
+    margin-bottom: 28vh;
+    padding: 32px 28px 28px;
+  }
+  .finish h2 {
+    font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .finish > p {
+    margin-top: 16px;
+  }
+  .write {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 14px 24px;
+    background: var(--course);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
+  .write:hover {
+    background: var(--ink);
+  }
+  .finish .method {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--ink);
+  }
+  .finish ul {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    font-weight: 700;
+  }
+  .finish .fine {
+    font-size: 0.9375rem;
+  }
+
+  /* The course as a diagram: each stop sits where it does on the map, turned
+     so the start is at the top like the page. */
+  #course-nav {
+    --row: 40px;
+    --mark: 26px;
+    --spread: 40px;
+    --inset: 9px;
+    position: fixed;
+    z-index: 5;
+    left: clamp(12px, 2vw, 28px);
+    top: 50%;
+    translate: calc(-100% - 32px) -50%;
+    transition: translate 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  #course-nav:is([data-on], :focus-within) {
+    translate: 0 -50%;
+  }
+  #course-list {
+    display: block;
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin: 0;
+    padding: 6px 0;
+    overflow: hidden;
+    color: inherit;
+    background: var(--paper);
+    border: var(--line);
+  }
+  .legs {
+    position: absolute;
+    top: 6px;
+    height: calc(var(--row) * var(--stops));
+    left: calc(var(--inset) + var(--mark) / 2);
+    width: var(--spread);
+  }
+  .legs svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .legs line {
+    stroke: var(--course);
+    stroke-width: 1.5;
+    opacity: 0.4;
+  }
+  .legs line:global([data-run]) {
+    stroke-width: 3.5;
+    opacity: 1;
+  }
+  #course-list a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--row);
+    padding-left: calc(var(--inset) * 2 + var(--mark) + var(--spread));
+    text-decoration: none;
+    font-weight: 600;
+  }
+  #course-list a:focus-visible {
+    outline-offset: -3px;
+  }
+  #course-nav b {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--mark);
+    height: var(--mark);
+    border: 2px solid var(--course);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--course);
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+  #course-list b {
+    position: absolute;
+    left: calc(var(--inset) + var(--x) * var(--spread));
+  }
+  #course-nav svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  #course-nav b svg {
+    width: 20px;
+  }
+  #course-list span {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: max-width 0.35s ease-out;
+  }
+  #course-list span::after {
+    content: "";
+    padding-right: 18px;
+  }
+  #course-nav:is(:hover, :focus-within) #course-list span {
+    max-width: 190px;
+  }
+  #course-list a:hover span {
+    color: var(--course);
+  }
+  #course-list a[aria-current] b {
+    background: var(--course);
+    color: #fff;
+  }
+  .bar {
+    display: none;
+  }
+
+  .compass {
+    position: fixed;
+    z-index: 5;
+    left: clamp(12px, 2vw, 28px);
+    bottom: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fff;
+    border: var(--line);
+  }
+
+  @media (max-width: 899px) {
+    /* Land with the control in view above its sheet. */
+    :global(html) {
+      scroll-padding-top: 40vh;
+    }
+    .compass {
+      display: none;
+    }
+    .start {
+      grid-template-columns: 1fr;
+      align-content: start;
+    }
+    .title-block {
+      -webkit-text-stroke-width: 9px;
+    }
+    .intro {
+      font-size: 1.125rem;
+      margin-top: 20px;
+    }
+    .descriptions {
+      display: none;
+    }
+    .sheet {
+      width: auto;
+      margin: 72vh 14px 0;
+    }
+    .sheet > header {
+      grid-template-columns: 60px 1fr;
+    }
+    dl,
+    dl[data-count="2"] {
+      grid-template-columns: 1fr;
+    }
+    dl div {
+      display: grid;
+      grid-template-columns: 8.2em 1fr;
+      align-items: baseline;
+      padding: 10px 24px;
+    }
+    dl div + div {
+      border-left: 0;
+      border-top: 1px solid var(--ink);
+      padding-left: 24px;
+    }
+    /* Within thumb reach, and the list opens upwards from it. */
+    #course-nav,
+    #course-nav:is([data-on], :focus-within) {
+      --row: 48px;
+      --mark: 30px;
+      --spread: 84px;
+      --inset: 16px;
+      left: 14px;
+      right: 14px;
+      top: auto;
+      bottom: 14px;
+      translate: none;
+      transition: none;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-auto-columns: 56px;
+      grid-auto-flow: column;
+      height: 56px;
+      background: var(--paper);
+      border: var(--line);
+    }
+    .bar button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 0 14px 0 12px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+    }
+    .bar button span {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .bar .open {
+      width: 22px;
+      transition: rotate 0.25s;
+    }
+    #course-nav:has(:popover-open) .open {
+      rotate: 180deg;
+    }
+    .bar a {
+      display: grid;
+      place-items: center;
+      border-left: 1px solid var(--ink);
+    }
+    .bar a[hidden] {
+      display: none;
+    }
+    .bar a:not([href]) {
+      color: rgb(28 38 34 / 0.3);
+    }
+    .bar a svg {
+      width: 24px;
+    }
+    .bar :is(a, button):active {
+      background: #dfe8dc;
+    }
+    .bar button:focus-visible {
+      outline: 3px solid var(--course);
+      outline-offset: 2px;
+    }
+    #course-list {
+      display: none;
+      position: fixed;
+      inset: auto 14px 80px;
+      max-height: calc(100vh - 94px);
+      max-height: calc(100dvh - 94px);
+      overflow: auto;
+      opacity: 0;
+      translate: 0 16px;
+      transition:
+        opacity 0.2s,
+        translate 0.25s cubic-bezier(0.2, 0.9, 0.2, 1),
+        display 0.25s allow-discrete,
+        overlay 0.25s allow-discrete;
+    }
+    #course-list:popover-open {
+      display: block;
+      opacity: 1;
+      translate: none;
+    }
+    @starting-style {
+      #course-list:popover-open {
+        opacity: 0;
+        translate: 0 16px;
+      }
+    }
+    #course-list::backdrop {
+      background: rgb(28 38 34 / 0.3);
+    }
+    #course-list span,
+    #course-nav:is(:hover, :focus-within) #course-list span {
+      max-width: none;
+    }
+    #course-list a {
+      font-size: 1.125rem;
+    }
+    .finish {
+      margin-bottom: 110px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #course-nav,
+    #course-nav .open,
+    #course-list,
+    #course-list span {
+      transition: none;
+    }
+  }
+</style>

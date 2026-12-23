@@ -1,71 +1,102 @@
 ---
-import "@fontsource-variable/josefin-sans/index.css";
-import "@fontsource/roboto-slab/400.css";
-import "@fontsource/roboto-slab/500.css";
-import "@fontsource/roboto-slab/700.css";
-import "../styles/global.css";
-import Posthog from "../components/Posthog.astro";
+import Layout from "./Layout.astro";
+
 const { frontmatter } = Astro.props;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <script is:inline>
-      document.documentElement.classList.add("js");
-    </script>
-    <meta charset="UTF-8" />
-    <meta name="description" content={frontmatter.description} />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{frontmatter.title} - Felipe Afonso</title>
-
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content={frontmatter.title} />
-    <meta property="og:description" content={frontmatter.description} />
-    <meta property="og:image" content={frontmatter.image} />
-
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content={frontmatter.title} />
-    <meta property="twitter:description" content={frontmatter.description} />
-    <meta property="twitter:image" content={frontmatter.image} />
-
-    <meta property="article:published_time" content={frontmatter.date} />
-    <meta property="article:author" content="Felipe Afonso" />
-
-    <link rel="canonical" href={Astro.url.href} />
-
-    <Posthog />
-  </head>
-  <body>
-    <header class="wrap py-4">
-      <a href="/" class="kicker text-ink no-underline">
-        Felipe Afonso <span class="text-accent">—</span> Field Notes
-      </a>
-    </header>
-    <main class="wrap">
-      <article class="prose prose-stone mx-auto max-w-[68ch] py-10">
-        <img src={frontmatter.image} alt={frontmatter.title} />
-        <h1 class="t-headline !mb-2">{frontmatter.title}</h1>
-        <p class="text-ink-muted !my-0 font-mono text-sm">
-          Felipe Afonso — {frontmatter.date}
+<Layout
+  title={`${frontmatter.title} | Felipe Afonso`}
+  description={frontmatter.description}
+  image={frontmatter.image}
+  published={frontmatter.date}
+>
+  <header><a href="/">Felipe Afonso</a></header>
+  <main>
+    <article>
+      <img src={frontmatter.image} alt="" />
+      <h1>{frontmatter.title}</h1>
+      <p class="date">{frontmatter.date}</p>
+      <slot />
+      <aside>
+        <h2>Disclaimer: I use AI for grammar-checking</h2>
+        <p>
+          Since English is not my native language, and I'm not a grammar expert
+          in any language, I feel that using AI-assisted tools for grammar
+          reviews (e.g., Grammarly) is a good idea. I also emphasize that I do
+          not use AI to generate the actual content you're reading. This
+          practice goes against my beliefs, especially when unannounced.
         </p>
-        <slot />
-        <section class="italic">
-          <p class="pt-8 text-lg font-semibold">
-            DISCLAIMER - I USE AI FOR GRAMMAR-CHECKING
-          </p>
-          <p>
-            Since English is not my native language, and I'm not a grammar
-            expert in any language, I feel that using AI-assisted tools for
-            grammar reviews (e.g., Grammarly) is a good idea. I also emphasize
-            that I do not use AI to generate the actual content you're reading.
-            This practice goes against my beliefs, especially when unannounced.
-          </p>
-        </section>
-      </article>
-    </main>
-  </body>
-</html>
+      </aside>
+    </article>
+  </main>
+</Layout>
+
+<style>
+  header,
+  main {
+    width: min(100% - 24px, 760px);
+    margin-inline: auto;
+  }
+  header {
+    padding-block: 24px;
+    font-weight: 700;
+    font-size: 1.375rem;
+  }
+  header a {
+    text-decoration: none;
+  }
+  header a:hover {
+    color: var(--course);
+  }
+  article {
+    margin-bottom: 64px;
+    padding-bottom: 32px;
+    background: var(--paper);
+    border: var(--line);
+  }
+  article > :global(*) {
+    margin-inline: clamp(20px, 6vw, 56px);
+  }
+  article > img {
+    width: 100%;
+    margin-inline: 0;
+    border-bottom: var(--line);
+  }
+  article :global(p) {
+    margin-top: 18px;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  h1 {
+    margin-top: 32px;
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  article :global(h2) {
+    margin-top: 40px;
+    font-size: 1.6rem;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  article .date {
+    margin-top: 12px;
+    font-size: 1rem;
+  }
+  aside {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: var(--line);
+  }
+  article aside h2 {
+    margin-top: 0;
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
+  }
+  article aside p {
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+</style>

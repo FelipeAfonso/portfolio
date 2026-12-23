@@ -1,60 +1,51 @@
 ---
-import "@fontsource-variable/josefin-sans/index.css";
-import "@fontsource/roboto-slab/400.css";
-import "@fontsource/roboto-slab/500.css";
-import "@fontsource/roboto-slab/700.css";
+import "@fontsource-variable/familjen-grotesk/index.css";
 import "../styles/global.css";
 import Posthog from "../components/Posthog.astro";
 
 interface Props {
   title: string;
-  description?: string;
+  description: string;
   image?: string;
+  /* Set on blog posts, and turns the page into an article for link previews. */
+  published?: string;
 }
 
-const {
-  title,
-  description = "Felipe Afonso — software engineer who operates like a product team of one. Hand me a problem; I'll hand back a working product. Full-stack delivery, end-to-end ownership.",
-  image = "/me-min.webp",
-} = Astro.props;
-
+const { title, description, image, published } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const og_image = new URL(image, Astro.site);
+const og_image = new URL(image ?? "/og.jpg", Astro.site);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <script is:inline>
-      document.documentElement.classList.add("js");
-    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#fafbf8" />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#818cf8" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#18181b" />
-    <meta name="generator" content={Astro.generator} />
 
-    <title>{title}</title>
-
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={published ? "article" : "website"} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={og_image} />
     <meta property="og:site_name" content="Felipe Afonso" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={og_image} />
+    {
+      published && (
+        <>
+          <meta property="article:published_time" content={published} />
+          <meta property="article:author" content="Felipe Afonso" />
+        </>
+      )
+    }
 
     <Posthog />
   </head>

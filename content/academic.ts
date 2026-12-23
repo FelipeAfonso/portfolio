@@ -1,20 +1,10 @@
-export type Experience = {
-  title: string;
-  logo: string;
-  company?: string;
-  location: string;
-  startDate: string;
-  endDate: string | "isCurrent";
-  description?: string[];
-  workedWith?: string[];
-};
+import type { Experience } from "./professional";
 
 export const academic: Record<string, Experience> = {
   master: {
     title: "Master's Degree in Computer Science",
-    logo: "/ufscar.webp",
     company: "UFSCar (Federal University of São Carlos)",
-    location: "São Carlos - São Paulo, Brazil",
+    location: "São Carlos, São Paulo, Brazil",
     startDate: "03/2017",
     endDate: "06/2020",
     description: [
@@ -38,10 +28,9 @@ export const academic: Record<string, Experience> = {
   },
   mentor: {
     title: "Graduate Student Mentor",
-    logo: "/ifsp.webp",
     company:
-      "IFSP (Federal Institute of science, technology and education of São Paulo)",
-    location: "Piracicaba - São Paulo, Brazil",
+      "IFSP (Federal Institute of Science, Technology and Education of São Paulo)",
+    location: "Piracicaba, São Paulo, Brazil",
     startDate: "09/2017",
     endDate: "12/2018",
     description: [
@@ -51,24 +40,22 @@ export const academic: Record<string, Experience> = {
   },
   bach: {
     title: "Bachelor of Technology Degree in Systems Engineering",
-    logo: "/ifsp.webp",
     company:
-      "IFSP (Federal Institute of science, technology and education of São Paulo)",
-    location: "Piracicaba - São Paulo, Brazil",
+      "IFSP (Federal Institute of Science, Technology and Education of São Paulo)",
+    location: "Piracicaba, São Paulo, Brazil",
     startDate: "03/2014",
     endDate: "12/2016",
     description: [
-      `For my final project: Developed a full-stack e-commerce solution with a Windows PoS, using .NET, Entity Framework, Razor, and XAML, to address inventory management challenges with a shared database.`,
-      `Scholarship Project: Developed a Windows XAML app and an Android app with websockets to control projected images for product highlighting in an Inverse Augmented Reality proof-of-concept.`,
-      `Developed and implemented a .NET Razor/Entity Framework web platform for scheduling student monitoring sessions, successfully utilized by campus for 2 years.`,
+      `For my final project, developed a full-stack e-commerce solution with a Windows PoS, using .NET, Entity Framework, Razor, and XAML, to address inventory management challenges with a shared database.`,
+      `For a scholarship project, developed a Windows XAML app and an Android app with websockets to control projected images for product highlighting in an Inverse Augmented Reality proof-of-concept.`,
+      `Developed and implemented a .NET Razor/Entity Framework web platform for scheduling student monitoring sessions, used by the campus for two years.`,
     ],
   },
   monitor: {
     title: "Monitor of Web Development",
-    logo: "/ifsp.webp",
     company:
-      "IFSP (Federal Institute of science, technology and education of São Paulo)",
-    location: "Piracicaba - São Paulo, Brazil",
+      "IFSP (Federal Institute of Science, Technology and Education of São Paulo)",
+    location: "Piracicaba, São Paulo, Brazil",
     startDate: "08/2016",
     endDate: "12/2016",
     description: [
